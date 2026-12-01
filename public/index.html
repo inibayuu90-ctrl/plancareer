@@ -1,0 +1,1883 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PlanCareer — Eksplorasi Profesi & Konsultasi Karier AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    :root {
+      --bg-main: #101A30;
+      --bg-card: #192640;
+      --bg-card-hover: #1E2E4D;
+      --accent-maroon: #800020;
+      --accent-maroon-hover: #A52A45;
+      --accent-maroon-soft: rgba(128, 0, 32, 0.22);
+      --accent-maroon-text: #D14D6B;
+      --text-primary: #F5F5F7;
+      --text-secondary: #B8C2D6;
+      --border-color: #35415A;
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+      --shadow-card: 0 12px 32px rgba(5, 10, 22, 0.35);
+      --transition: all 0.22s cubic-bezier(0.25, 0.8, 0.25, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, textarea { font-family: inherit; }
+    .container { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 18px; }
+
+    /* Header & Navigasi */
+    .site-header {
+      position: sticky; top: 0; z-index: 50;
+      background-color: rgba(16, 26, 48, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; height: 68px; }
+    .brand-logo { display: inline-flex; align-items: center; gap: 10px; background: transparent; border: none; cursor: pointer; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background-color: var(--accent-maroon); border: 1px solid rgba(245, 245, 247, 0.16);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-primary); font-weight: 800; font-size: 16px;
+    }
+    .brand-text { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+    .brand-plan { color: var(--text-primary); }
+    .brand-career { color: var(--accent-maroon-text); margin-left: 1px; border-bottom: 2px solid var(--accent-maroon); }
+
+    .hamburger-btn {
+      width: 44px; height: 44px; border-radius: var(--radius-sm);
+      background-color: var(--bg-card); border: 1px solid var(--border-color);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      cursor: pointer; transition: var(--transition);
+    }
+    .hamburger-btn:hover { border-color: var(--accent-maroon-hover); background-color: var(--bg-card-hover); }
+    .hamburger-line { width: 20px; height: 2px; background-color: var(--text-primary); border-radius: 2px; transition: var(--transition); }
+    .hamburger-btn.open .hamburger-line:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+    .hamburger-btn.open .hamburger-line:nth-child(2) { opacity: 0; }
+    .hamburger-btn.open .hamburger-line:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+    .nav-backdrop { position: fixed; inset: 68px 0 0 0; background-color: rgba(8, 13, 25, 0.72); backdrop-filter: blur(4px); z-index: 45; animation: fadeIn 0.2s ease; }
+    .nav-drawer {
+      position: fixed; top: 76px; right: 18px; left: 18px; max-width: 360px; margin-left: auto;
+      background-color: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius-md); padding: 12px; box-shadow: var(--shadow-card); z-index: 49;
+      animation: slideDown 0.22s ease;
+    }
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .nav-item-btn {
+      width: 100%; display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-radius: var(--radius-sm); background: transparent;
+      border: 1px solid transparent; color: var(--text-primary); font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: var(--transition); text-align: left;
+    }
+    .nav-item-btn:hover { background-color: rgba(255, 255, 255, 0.04); border-color: var(--border-color); }
+    .nav-item-btn.active { background-color: var(--accent-maroon); border-color: var(--accent-maroon-hover); }
+    .nav-item-sub { font-size: 12px; font-weight: 500; color: var(--text-secondary); display: block; margin-top: 2px; }
+    .nav-item-btn.active .nav-item-sub { color: rgba(245, 245, 247, 0.85); }
+
+    /* Main & Tombol */
+    .main-section { padding: 28px 0 64px; animation: fadeUp 0.28s ease; }
+    .btn-primary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background-color: var(--accent-maroon); color: var(--text-primary);
+      border: 1px solid var(--accent-maroon-hover); padding: 13px 22px; border-radius: var(--radius-sm);
+      font-size: 15px; font-weight: 700; cursor: pointer; transition: var(--transition);
+      box-shadow: 0 8px 20px rgba(128, 0, 32, 0.35);
+    }
+    .btn-primary:hover:not(:disabled) { background-color: var(--accent-maroon-hover); transform: translateY(-2px); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-secondary {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background-color: var(--bg-card); color: var(--text-primary);
+      border: 1px solid var(--border-color); padding: 11px 18px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 600; cursor: pointer; transition: var(--transition);
+    }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--accent-maroon-hover); background-color: var(--bg-card-hover); }
+    .btn-secondary:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .text-link-btn {
+      background: transparent; border: none; color: var(--text-secondary); font-size: 14px; font-weight: 600;
+      cursor: pointer; padding: 6px 2px; text-decoration: underline; text-underline-offset: 4px;
+      text-decoration-color: var(--border-color); transition: var(--transition);
+    }
+    .text-link-btn:hover { color: var(--text-primary); text-decoration-color: var(--accent-maroon-hover); }
+
+    /* Hero */
+    .hero-grid { display: grid; grid-template-columns: 1fr; gap: 28px; align-items: start; }
+    @media (min-width: 900px) { .hero-grid { grid-template-columns: 1.15fr 0.85fr; gap: 36px; align-items: center; } }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px; background-color: var(--bg-card);
+      border: 1px solid var(--border-color); padding: 6px 14px; border-radius: var(--radius-pill);
+      font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 16px;
+    }
+    .badge-dot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--accent-maroon); box-shadow: 0 0 0 3px var(--accent-maroon-soft); }
+    .hero-title { font-size: 32px; line-height: 1.16; font-weight: 800; letter-spacing: -0.025em; margin-bottom: 16px; }
+    @media (min-width: 768px) { .hero-title { font-size: 44px; } }
+    .hero-desc { font-size: 15.5px; color: var(--text-secondary); margin-bottom: 24px; max-width: 580px; }
+    .hero-actions { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 28px; }
+
+    /* Pilih Cepat Profesi */
+    .quick-prof-box { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 18px; box-shadow: var(--shadow-card); }
+    .quick-prof-label { font-size: 13.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 12px; }
+    .prof-pill-group { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .prof-pill {
+      background-color: #152138; border: 1px solid var(--border-color); color: var(--text-secondary);
+      padding: 8px 14px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: var(--transition);
+    }
+    .prof-pill:hover { border-color: var(--accent-maroon-hover); color: var(--text-primary); transform: translateY(-1px); }
+    .prof-pill.selected { background-color: var(--accent-maroon); border-color: var(--accent-maroon-hover); color: var(--text-primary); transform: scale(1.03); }
+
+    .quick-preview-card { background-color: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 16px; animation: fadeUp 0.24s ease; }
+    .quick-preview-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--border-color); }
+    .quick-preview-title { font-size: 17px; font-weight: 700; }
+    .tag-maroon { background-color: var(--accent-maroon-soft); border: 1px solid var(--accent-maroon); color: var(--text-primary); font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: var(--radius-pill); white-space: nowrap; }
+
+    .three-parts-grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 640px) { .three-parts-grid { grid-template-columns: repeat(3, 1fr); } }
+    .part-mini { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 11px; }
+    .part-mini-title { font-size: 11.5px; font-weight: 700; text-transform: uppercase; color: var(--accent-maroon-text); margin-bottom: 4px; }
+    .part-mini-text { font-size: 12.5px; color: var(--text-secondary); line-height: 1.45; }
+    .quick-preview-footer { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+    /* Hero Gambar */
+    .hero-visual-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-lg); padding: 12px; box-shadow: var(--shadow-card); }
+    .hero-image-wrap { position: relative; border-radius: var(--radius-md); overflow: hidden; aspect-ratio: 4 / 3; background-color: #131F38; }
+    .hero-image-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero-image-overlay { position: absolute; inset: auto 0 0 0; background: linear-gradient(180deg, rgba(16, 26, 48, 0) 0%, rgba(16, 26, 48, 0.92) 70%); padding: 28px 16px 14px; }
+    .hero-image-caption-title { font-size: 14px; font-weight: 700; }
+    .hero-image-caption-sub { font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* Kartu & Panel */
+    .section-divider { margin-top: 40px; }
+    .section-heading { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+    .section-subheading { font-size: 14.5px; color: var(--text-secondary); margin-bottom: 20px; }
+    .cards-grid-4 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (min-width: 640px) { .cards-grid-4 { grid-template-columns: repeat(2, 1fr); } }
+    @media (min-width: 1024px) { .cards-grid-4 { grid-template-columns: repeat(4, 1fr); } }
+    .feature-card {
+      background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md);
+      padding: 18px; text-align: left; cursor: pointer; transition: var(--transition);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .feature-card:hover { border-color: var(--accent-maroon-hover); background-color: var(--bg-card-hover); transform: translateY(-2px); }
+    .feature-icon {
+      width: 40px; height: 40px; border-radius: 10px; background-color: var(--accent-maroon-soft);
+      border: 1px solid var(--accent-maroon); color: var(--text-primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 17px; margin-bottom: 10px;
+    }
+    .feature-card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: var(--text-primary); }
+    .feature-card p { font-size: 13.5px; color: var(--text-secondary); }
+    .feature-cta { font-size: 13px; font-weight: 700; color: var(--accent-maroon-text); }
+
+    .panel-card { background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-card); }
+    @media (min-width: 768px) { .panel-card { padding: 26px; } }
+    .page-header-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 22px; }
+    .prof-selector-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 22px; }
+    .prof-tab-btn {
+      background-color: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary);
+      padding: 10px 16px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: var(--transition);
+    }
+    .prof-tab-btn:hover { border-color: var(--accent-maroon-hover); color: var(--text-primary); }
+    .prof-tab-btn.active { background-color: var(--accent-maroon); border-color: var(--accent-maroon-hover); color: var(--text-primary); }
+
+    .detail-grid-2 { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 18px; }
+    @media (min-width: 768px) { .detail-grid-2 { grid-template-columns: repeat(2, 1fr); } }
+    .info-block { background-color: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 16px; }
+    .info-block-title { font-size: 14px; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+    .info-dot { width: 8px; height: 8px; border-radius: 50%; background-color: var(--accent-maroon); flex-shrink: 0; }
+    .styled-list { list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .styled-list li { font-size: 14px; color: var(--text-secondary); padding-left: 16px; position: relative; }
+    .styled-list li::before { content: '•'; position: absolute; left: 0; color: var(--accent-maroon-text); font-weight: 800; }
+    .chips-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip-navy { background-color: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); padding: 5px 12px; border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 600; }
+    .disclaimer-note { margin-top: 16px; padding: 12px 14px; border-radius: var(--radius-sm); background-color: rgba(128, 0, 32, 0.14); border: 1px solid rgba(165, 42, 69, 0.45); font-size: 13px; color: var(--text-secondary); }
+
+    /* Tes Minat & Bakat */
+    .progress-wrap { margin-bottom: 22px; }
+    .progress-meta { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-bottom: 8px; }
+    .progress-track { width: 100%; height: 10px; background-color: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-pill); overflow: hidden; }
+    .progress-fill { height: 100%; background-color: var(--accent-maroon); border-radius: var(--radius-pill); transition: width 0.3s ease; }
+    .quiz-question { font-size: 19px; font-weight: 700; margin-bottom: 18px; line-height: 1.4; }
+    .quiz-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 22px; }
+    .quiz-option-btn {
+      width: 100%; display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px;
+      border-radius: var(--radius-sm); background-color: var(--bg-main); border: 1px solid var(--border-color);
+      color: var(--text-primary); font-size: 14.5px; text-align: left; cursor: pointer; transition: var(--transition);
+    }
+    .quiz-option-btn:hover { border-color: var(--accent-maroon-hover); background-color: #16233E; }
+    .quiz-option-btn.selected { background-color: var(--accent-maroon); border-color: var(--accent-maroon-hover); }
+    .option-letter {
+      width: 28px; height: 28px; border-radius: 8px; background-color: var(--bg-card); border: 1px solid var(--border-color);
+      display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; flex-shrink: 0;
+    }
+    .quiz-option-btn.selected .option-letter { background-color: rgba(16, 26, 48, 0.45); border-color: rgba(245, 245, 247, 0.35); }
+    .quiz-nav-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 12px; border-top: 1px solid var(--border-color); }
+    .result-banner { background: linear-gradient(135deg, rgba(128, 0, 32, 0.35), rgba(25, 38, 64, 0.95)); border: 1px solid var(--accent-maroon-hover); border-radius: var(--radius-md); padding: 20px; margin-bottom: 20px; }
+    .score-bars { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+    .score-bar-row { display: grid; grid-template-columns: 140px 1fr 38px; align-items: center; gap: 10px; font-size: 13px; }
+    .score-bar-track { height: 8px; background-color: var(--bg-main); border-radius: var(--radius-pill); overflow: hidden; border: 1px solid var(--border-color); }
+    .score-bar-fill { height: 100%; background-color: var(--accent-maroon-hover); border-radius: var(--radius-pill); }
+    .rec-grid-3 { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 768px) { .rec-grid-3 { grid-template-columns: repeat(3, 1fr); } }
+    .rec-card { background-color: var(--bg-main); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 15px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+
+    /* Rekomendasi Jurusan */
+    .filter-toolbar { display: flex; flex-direction: column; gap: 14px; margin-bottom: 22px; }
+    .search-input {
+      width: 100%; background-color: var(--bg-card); border: 1px solid var(--border-color);
+      color: var(--text-primary); padding: 13px 16px; border-radius: var(--radius-sm); font-size: 14.5px; outline: none;
+    }
+    .search-input:focus { border-color: var(--accent-maroon-hover); box-shadow: 0 0 0 3px var(--accent-maroon-soft); }
+    .majors-layout { display: grid; grid-template-columns: 1fr; gap: 20px; }
+    @media (min-width: 900px) { .majors-layout { grid-template-columns: 1fr 1.15fr; align-items: start; } }
+    .majors-list { display: flex; flex-direction: column; gap: 10px; }
+    .major-list-item {
+      width: 100%; background-color: var(--bg-card); border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm); padding: 14px 16px; text-align: left; cursor: pointer; transition: var(--transition);
+    }
+    .major-list-item:hover { border-color: var(--accent-maroon-hover); background-color: var(--bg-card-hover); }
+    .major-list-item.active { background-color: var(--accent-maroon); border-color: var(--accent-maroon-hover); }
+    .major-item-cat { font-size: 11.5px; font-weight: 700; color: var(--accent-maroon-text); text-transform: uppercase; }
+    .major-list-item.active .major-item-cat { color: rgba(245, 245, 247, 0.85); }
+    .major-item-name { font-size: 16px; font-weight: 700; color: var(--text-primary); margin: 3px 0; }
+    .major-item-summary { font-size: 13px; color: var(--text-secondary); }
+    .major-list-item.active .major-item-summary { color: rgba(245, 245, 247, 0.9); }
+
+    /* Chatbot CareerBot */
+    .chat-shell {
+      background-color: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md);
+      overflow: hidden; box-shadow: var(--shadow-card); display: flex; flex-direction: column;
+      height: 74vh; min-height: 520px; max-height: 760px;
+    }
+    .chat-topbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; background-color: #141F36; border-bottom: 1px solid var(--border-color); }
+    .chat-bot-identity { display: flex; align-items: center; gap: 10px; }
+    .chat-avatar { width: 38px; height: 38px; border-radius: 11px; background-color: var(--accent-maroon); border: 1px solid var(--accent-maroon-hover); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; }
+    .chat-status-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-secondary); background-color: var(--bg-card); border: 1px solid var(--border-color); padding: 4px 10px; border-radius: var(--radius-pill); }
+    .chat-messages { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 14px; background-color: var(--bg-main); }
+    .msg-row { display: flex; flex-direction: column; max-width: 88%; }
+    @media (min-width: 768px) { .msg-row { max-width: 76%; } }
+    .msg-row.user { align-self: flex-end; align-items: flex-end; }
+    .msg-row.bot { align-self: flex-start; align-items: flex-start; }
+    .msg-sender { font-size: 11.5px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .msg-bubble { padding: 12px 15px; border-radius: 14px; font-size: 14.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; }
+    .msg-row.user .msg-bubble { background-color: var(--accent-maroon); border: 1px solid var(--accent-maroon-hover); border-bottom-right-radius: 4px; }
+    .msg-row.bot .msg-bubble { background-color: var(--bg-card); border: 1px solid var(--border-color); border-bottom-left-radius: 4px; }
+
+    .typing-dots { display: inline-flex; align-items: center; gap: 5px; padding: 4px 2px; }
+    .typing-dot { width: 7px; height: 7px; border-radius: 50%; background-color: var(--text-secondary); animation: bounceDot 1.2s infinite ease-in-out; }
+    .typing-dot:nth-child(2) { animation-delay: 0.15s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.3s; }
+    .quick-prompts-bar { display: flex; gap: 8px; overflow-x: auto; padding: 10px 16px; background-color: #141F36; border-top: 1px solid var(--border-color); }
+    .quick-prompt-btn {
+      flex-shrink: 0; background-color: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary);
+      padding: 7px 12px; border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 600; cursor: pointer; transition: var(--transition);
+    }
+    .quick-prompt-btn:hover { border-color: var(--accent-maroon-hover); color: var(--text-primary); background-color: var(--accent-maroon-soft); }
+    .chat-input-form { display: flex; gap: 10px; padding: 12px 16px; background-color: var(--bg-card); border-top: 1px solid var(--border-color); }
+    .chat-input { flex: 1; background-color: var(--bg-main); border: 1px solid var(--border-color); color: var(--text-primary); padding: 11px 14px; border-radius: var(--radius-sm); font-size: 14.5px; outline: none; }
+    .chat-input:focus { border-color: var(--accent-maroon-hover); }
+    .chat-error-banner { padding: 8px 14px; background-color: rgba(128, 0, 32, 0.25); border-top: 1px solid var(--accent-maroon-hover); font-size: 12.5px; }
+
+    /* Footer & Animasi */
+    .site-footer { border-top: 1px solid var(--border-color); padding: 24px 0 36px; color: var(--text-secondary); font-size: 13px; }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes slideDown { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes bounceDot { 0%, 80%, 100% { transform: scale(0.75); opacity: 0.5; } 40% { transform: scale(1.15); opacity: 1; } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef, useMemo } = React;
+
+    // =========================================================================
+    // 1. DATA PROFESI (8 Profesi)
+    // =========================================================================
+    const PROFESSIONS = [
+      {
+        id: 'dokter',
+        name: 'Dokter',
+        category: 'Kesehatan',
+        quickSummary: {
+          bagian1: 'Memeriksa pasien, menegakkan diagnosis, memberi pengobatan, dan edukasi pencegahan penyakit.',
+          bagian2: 'Jurusan Kedokteran + Profesi Dokter. Butuh biologi medis, ketelitian tinggi, dan empati.',
+          bagian3: 'Peluang di RS, klinik, puskesmas, riset. Tantangan: masa studi panjang dan jam jaga berat.'
+        },
+        description: 'Dokter adalah tenaga medis profesional yang menjaga dan memulihkan kesehatan pasien melalui pemeriksaan medis, diagnosis, dan tindakan pengobatan berbasis ilmu kedokteran.',
+        duties: [
+          'Melakukan wawancara medis dan pemeriksaan fisik pasien.',
+          'Menentukan pemeriksaan penunjang dan menegakkan diagnosis.',
+          'Menyusun rencana terapi, resep obat, atau tindakan medis.',
+          'Memberikan edukasi pencegahan penyakit kepada pasien dan keluarga.'
+        ],
+        relevantMajors: ['Pendidikan Dokter (Kedokteran)', 'Kesehatan Masyarakat (manajemen kesehatan)'],
+        skills: ['Biologi & Kimia Medis', 'Ketelitian Klinis', 'Empati & Komunikasi', 'Manajemen Stres'],
+        prospects: 'Dibutuhkan di rumah sakit, klinik, puskesmas, lembaga riset medis, hingga pendidikan kedokteran.',
+        challenges: 'Pendidikan panjang (~5,5–6 tahun sebelum praktik mandiri), jadwal jaga padat, dan tanggung jawab keselamatan pasien.'
+      },
+      {
+        id: 'guru',
+        name: 'Guru',
+        category: 'Pendidikan',
+        quickSummary: {
+          bagian1: 'Merancang pembelajaran, mengajar siswa, membimbing karakter, dan mengevaluasi hasil belajar.',
+          bagian2: 'Jurusan Keguruan/Pendidikan atau ilmu murni + PPG. Butuh komunikasi, kesabaran, dan kreativitas.',
+          bagian3: 'Peluang di sekolah negeri/swasta dan EdTech. Tantangan: administrasi dan keragaman karakter siswa.'
+        },
+        description: 'Guru adalah pendidik profesional yang membimbing siswa memahami ilmu pengetahuan, melatih cara berpikir, serta membentuk karakter.',
+        duties: [
+          'Menyusun modul ajar dan media belajar yang menarik.',
+          'Menyampaikan materi sesuai kebutuhan belajar siswa.',
+          'Mengevaluasi perkembangan akademik dan memberi umpan balik.',
+          'Membimbing sikap siswa serta berkoordinasi dengan orang tua.'
+        ],
+        relevantMajors: ['Pendidikan Guru (PGSD / Bidang Studi)', 'Teknologi Pendidikan', 'Ilmu Murni + PPG'],
+        skills: ['Public Speaking & Komunikasi', 'Kesabaran & Empati', 'Desain Materi Digital', 'Manajemen Kelas'],
+        prospects: 'Berkarier di sekolah negeri (ASN/PPPK), swasta/internasional, platform EdTech, dan pengembang kurikulum.',
+        challenges: 'Menyesuaikan metode untuk karakter siswa yang beragam, perubahan kurikulum, serta beban administrasi.'
+      },
+      {
+        id: 'programmer',
+        name: 'Programmer',
+        category: 'Teknologi',
+        quickSummary: {
+          bagian1: 'Menulis, menguji, dan memelihara kode untuk membangun aplikasi, website, atau sistem digital.',
+          bagian2: 'Jurusan Teknik Informatika, Ilmu Komputer, atau Sistem Informasi. Butuh logika dan coding.',
+          bagian3: 'Permintaan tinggi di startup dan korporasi. Tantangan: teknologi cepat berubah dan debugging rumit.'
+        },
+        description: 'Programmer merancang logika, menulis kode pemrograman, dan membangun aplikasi web, mobile, atau sistem perangkat lunak untuk memecahkan masalah nyata.',
+        duties: [
+          'Menerjemahkan kebutuhan pengguna menjadi desain sistem dan kode.',
+          'Menulis kode, melakukan pengujian, dan memperbaiki bug.',
+          'Berkolaborasi dengan tim desain dan produk menggunakan Git.',
+          'Menjaga performa, keamanan, dan pembaruan sistem.'
+        ],
+        relevantMajors: ['Teknik Informatika / Ilmu Komputer', 'Sistem Informasi', 'Sains Data'],
+        skills: ['Algoritma & Struktur Data', 'Bahasa Pemrograman', 'Problem Solving Analitis', 'Kerja Tim Teknis'],
+        prospects: 'Terbuka di perusahaan teknologi, perbankan digital, e-commerce, BUMN, hingga kerja remote global.',
+        challenges: 'Teknologi cepat berkembang sehingga wajib belajar terus-menerus, tenggat rilis ketat, dan proses debugging.'
+      },
+      {
+        id: 'desainer-grafis',
+        name: 'Desainer Grafis',
+        category: 'Seni dan desain',
+        quickSummary: {
+          bagian1: 'Mengolah tipografi, warna, dan ilustrasi untuk menyampaikan pesan visual di media cetak/digital.',
+          bagian2: 'Jurusan DKV atau Seni Rupa. Butuh kepekaan estetika, software desain, dan riset visual.',
+          bagian3: 'Peluang di agensi, tim brand, UI/UX, freelance. Tantangan: revisi berulang dan kebuntuan ide.'
+        },
+        description: 'Desainer Grafis memadukan seni, tipografi, tata letak, dan komunikasi visual untuk menyampaikan pesan merek atau informasi secara efektif.',
+        duties: [
+          'Memahami brief klien untuk menentukan arah komunikasi visual.',
+          'Merancang identitas merek (logo, warna), poster, dan konten digital.',
+          'Mengolah aset visual dan menyiapkan file siap cetak/publikasi.',
+          'Mempresentasikan konsep dan melakukan revisi terarah.'
+        ],
+        relevantMajors: ['Desain Komunikasi Visual (DKV)', 'Seni Rupa / Desain Produk', 'Ilmu Komunikasi'],
+        skills: ['Komposisi, Warna & Tipografi', 'Figma, Illustrator & Photoshop', 'Berpikir Konseptual', 'Manajemen Waktu'],
+        prospects: 'Dibutuhkan di agensi kreatif, media digital, perusahaan ritel, berkembang ke UI/UX, atau jasa freelance.',
+        challenges: 'Revisi subjektif dari klien, tenggat padat, creative block, serta persaingan kualitas portofolio.'
+      },
+      {
+        id: 'pengusaha',
+        name: 'Pengusaha',
+        category: 'Ekonomi dan bisnis',
+        quickSummary: {
+          bagian1: 'Melihat peluang pasar, membangun model bisnis, mengelola tim/keuangan, dan mengambil keputusan.',
+          bagian2: 'Jurusan Manajemen, Akuntansi, atau bidang lain + ilmu bisnis. Butuh kepemimpinan & literasi finansial.',
+          bagian3: 'Kemandirian dan dampak luas. Tantangan: risiko kerugian, arus kas tidak pasti, beban tanggung jawab.'
+        },
+        description: 'Pengusaha merintis, mengelola, dan mengembangkan usaha dengan menciptakan nilai tambah dari peluang pasar serta mengelola risiko secara terukur.',
+        duties: [
+          'Melakukan riset kebutuhan pasar dan merancang produk/layanan.',
+          'Menyusun strategi bisnis, pemasaran, dan arus kas (cash flow).',
+          'Membangun tim, kemitraan, dan mengawasi operasional.',
+          'Mengevaluasi penjualan serta beradaptasi terhadap tren pasar.'
+        ],
+        relevantMajors: ['Manajemen / Kewirausahaan', 'Akuntansi', 'Ilmu Ekonomi / Jurusan Teknis + Ilmu Bisnis'],
+        skills: ['Literasi Keuangan', 'Kepemimpinan & Negosiasi', 'Pemasaran', 'Resiliensi Mental'],
+        prospects: 'Membangun usaha di sektor kuliner, teknologi, perdagangan, jasa kreatif, hingga ekspor.',
+        challenges: 'Pendapatan awal tidak menentu, risiko kehilangan modal, jam kerja panjang, dan tanggung jawab terhadap tim.'
+      },
+      {
+        id: 'insinyur',
+        name: 'Insinyur',
+        category: 'Teknik',
+        quickSummary: {
+          bagian1: 'Merancang, menghitung kelayakan teknis, membangun, dan mengawasi infrastruktur atau mesin.',
+          bagian2: 'Jurusan Teknik Sipil, Elektro, Mesin, atau Dirgantara. Butuh fisika, matematika, dan ketelitian.',
+          bagian3: 'Peluang di konstruksi, manufaktur, energi. Tantangan: tanggung jawab keselamatan dan kerja lapangan.'
+        },
+        description: 'Insinyur menerapkan prinsip matematika, fisika, dan teknologi untuk merancang, menguji, serta memastikan keamanan infrastruktur, mesin, atau sistem industri.',
+        duties: [
+          'Menghitung kekuatan struktur, sistem kelistrikan, atau mekanika.',
+          'Membuat gambar teknik (CAD) dan spesifikasi material.',
+          'Mengawasi proyek di lapangan sesuai standar mutu dan K3.',
+          'Mendiagnosis masalah teknis dan merancang perbaikan.'
+        ],
+        relevantMajors: ['Teknik Sipil', 'Teknik Penerbangan', 'Teknik Elektro / Teknik Mesin'],
+        skills: ['Matematika & Fisika Terapan', 'AutoCAD / Simulasi Teknik', 'Keselamatan Kerja (K3)', 'Koordinasi Lapangan'],
+        prospects: 'Peluang di konstruksi, BUMN infrastruktur, energi, manufaktur, otomotif, dan konsultan rekayasa.',
+        challenges: 'Kesalahan teknis berdampak pada keselamatan publik, lokasi proyek menantang, dan koordinasi lintas tim.'
+      },
+      {
+        id: 'koki-chef',
+        name: 'Koki (Chef)',
+        category: 'Seni dan desain',
+        quickSummary: {
+          bagian1: 'Merancang menu, mengolah bahan pangan dengan teknik kuliner, menjaga rasa, dan memimpin dapur.',
+          bagian2: 'Jurusan Seni Kuliner / Tata Boga atau Perhotelan. Butuh teknik masak, higiene pangan, dan stamina.',
+          bagian3: 'Peluang di restoran, hotel, kapal pesiar, bisnis F&B. Tantangan: berdiri lama, kerja akhir pekan, tekanan dapur.'
+        },
+        description: 'Koki profesional merancang menu, mengolah bahan pangan menjadi hidangan berkualitas konsisten, menjaga kebersihan dapur, dan mengatur alur kerja tim dapur.',
+        duties: [
+          'Menyusun menu, menghitung biaya bahan (food costing), dan memilih bahan segar.',
+          'Mengolah hidangan dengan standar rasa, suhu, dan plating.',
+          'Menjaga standar keamanan pangan dan sanitasi dapur.',
+          'Mengatur pembagian tugas dapur saat jam ramai.'
+        ],
+        relevantMajors: ['Seni Kuliner & Tata Boga', 'Manajemen Perhotelan / Pariwisata'],
+        skills: ['Teknik Memasak Presisi', 'Keamanan Pangan', 'Manajemen Waktu di Dapur', 'Stamina & Kreativitas Rasa'],
+        prospects: 'Restoran, hotel berbintang, kapal pesiar, R&D industri pangan, hingga membangun bisnis kuliner.',
+        challenges: 'Berdiri lama di dapur bersuhu tinggi, sering bekerja saat akhir pekan/hari libur, dan ritme kerja cepat.'
+      },
+      {
+        id: 'pilot',
+        name: 'Pilot',
+        category: 'Teknik',
+        quickSummary: {
+          bagian1: 'Mengoperasikan pesawat terbang secara aman, membaca instrumen navigasi/cuaca, dan memimpin kru.',
+          bagian2: 'Sekolah Penerbangan (lisensi terbang) atau Teknik Penerbangan untuk sisi rekayasa. Butuh fisika & bahasa Inggris.',
+          bagian3: 'Peluang di maskapai komersial dan kargo. Tantangan: biaya pelatihan tinggi, tes medis ketat, jauh dari rumah.'
+        },
+        description: 'Pilot adalah penerbang profesional berlisensi yang mengoperasikan pesawat secara aman sesuai prosedur navigasi udara, cuaca, dan standar keselamatan penerbangan.',
+        duties: [
+          'Memeriksa rencana penerbangan, cuaca, bahan bakar, dan kelayakan pesawat.',
+          'Mengoperasikan kokpit dan berkomunikasi dengan Air Traffic Control (ATC).',
+          'Mengambil keputusan tepat saat menghadapi cuaca buruk atau kondisi darurat.',
+          'Berkoordinasi dengan awak kabin demi keselamatan penumpang.'
+        ],
+        relevantMajors: ['Akademi Penerbang (Jalur Lisensi Pilot)', 'Teknik Penerbangan / Dirgantara (jalur rekayasa)'],
+        skills: ['Fisika Penerbangan & Matematika', 'Bahasa Inggris ICAO', 'Fokus & Ketenangan', 'Kesehatan Prima'],
+        prospects: 'Maskapai komersial domestik/internasional, penerbangan kargo, carter, atau instruktur terbang.',
+        challenges: 'Biaya sekolah pilot tinggi, seleksi maskapai kompetitif, tes medis rutin ketat, dan pola tidur tidak menentu.'
+      }
+    ];
+
+    // =========================================================================
+    // 2. DATA JURUSAN KULIAH (17 Jurusan dalam 7 Bidang)
+    // =========================================================================
+    const MAJOR_CATEGORIES = [
+      'Semua',
+      'Ekonomi dan bisnis',
+      'Teknologi',
+      'Kesehatan',
+      'Pendidikan',
+      'Seni dan desain',
+      'Teknik',
+      'Sosial dan humaniora'
+    ];
+
+    const MAJORS = [
+      {
+        id: 'manajemen', name: 'Manajemen', category: 'Ekonomi dan bisnis',
+        description: 'Mempelajari pengelolaan sumber daya organisasi: strategi bisnis, pemasaran, SDM, operasional, dan keuangan.',
+        smaSubjects: ['Ekonomi', 'Matematika', 'Sosiologi', 'Bahasa Inggris'],
+        courses: ['Pengantar Bisnis', 'Manajemen Pemasaran', 'Manajemen Keuangan', 'Manajemen SDM', 'Kewirausahaan'],
+        skills: ['Kepemimpinan', 'Komunikasi & Negosiasi', 'Analisis Pasar', 'Pengambilan Keputusan'],
+        careerOptions: ['Pengusaha', 'Business Analyst', 'Marketing Specialist', 'HR Specialist'],
+        relatedProfessionIds: ['pengusaha']
+      },
+      {
+        id: 'akuntansi', name: 'Akuntansi', category: 'Ekonomi dan bisnis',
+        description: 'Berfokus pada pencatatan transaksi, laporan keuangan, audit, perpajakan, dan analisis biaya perusahaan.',
+        smaSubjects: ['Ekonomi (Akuntansi)', 'Matematika', 'Bahasa Inggris'],
+        courses: ['Pengantar Akuntansi', 'Akuntansi Keuangan', 'Auditing', 'Perpajakan', 'Akuntansi Biaya'],
+        skills: ['Ketelitian Angka', 'Logika Keuangan', 'Software Akuntansi', 'Etika Profesi'],
+        careerOptions: ['Akuntan', 'Auditor', 'Konsultan Pajak', 'Analis Keuangan', 'Pengusaha'],
+        relatedProfessionIds: ['pengusaha']
+      },
+      {
+        id: 'ilmu-ekonomi', name: 'Ilmu Ekonomi', category: 'Ekonomi dan bisnis',
+        description: 'Menganalisis perilaku pasar, kebijakan moneter/fiskal, pertumbuhan ekonomi, dan biaya peluang keputusan.',
+        smaSubjects: ['Ekonomi', 'Matematika', 'Geografi', 'Sosiologi'],
+        courses: ['Ekonomi Mikro', 'Ekonomi Makro', 'Ekonometrika', 'Ekonomi Pembangunan', 'Kebijakan Publik'],
+        skills: ['Analisis Kuantitatif', 'Berpikir Kritis', 'Riset Kebijakan', 'Penulisan Analitis'],
+        careerOptions: ['Ekonom / Peneliti', 'Analis Investasi', 'Konsultan Bisnis', 'Perencana Pembangunan'],
+        relatedProfessionIds: ['pengusaha']
+      },
+      {
+        id: 'teknik-informatika', name: 'Teknik Informatika / Ilmu Komputer', category: 'Teknologi',
+        description: 'Mempelajari fondasi komputasi, algoritma, struktur data, rekayasa perangkat lunak, keamanan siber, dan AI.',
+        smaSubjects: ['Matematika', 'Informatika / TIK', 'Fisika', 'Bahasa Inggris'],
+        courses: ['Algoritma & Pemrograman', 'Struktur Data', 'Basis Data', 'Sistem Operasi', 'Kecerdasan Buatan'],
+        skills: ['Problem Solving Logis', 'Coding & Debugging', 'Matematika Diskrit', 'Belajar Mandiri'],
+        careerOptions: ['Programmer', 'Software Engineer', 'AI Engineer', 'Cybersecurity Analyst'],
+        relatedProfessionIds: ['programmer']
+      },
+      {
+        id: 'sistem-informasi', name: 'Sistem Informasi', category: 'Teknologi',
+        description: 'Menjembatani teknologi informasi dengan kebutuhan bisnis, analisis sistem, manajemen proyek TI, dan data.',
+        smaSubjects: ['Matematika', 'Informatika / TIK', 'Ekonomi', 'Bahasa Inggris'],
+        courses: ['Analisis & Perancangan Sistem', 'Basis Data', 'Proses Bisnis', 'Manajemen Proyek TI', 'Tata Kelola TI'],
+        skills: ['Teknologi & Proses Bisnis', 'Komunikasi Tim', 'Analisis Data', 'Manajemen Proyek'],
+        careerOptions: ['System Analyst', 'Programmer', 'IT Project Manager', 'Product Manager'],
+        relatedProfessionIds: ['programmer', 'pengusaha']
+      },
+      {
+        id: 'sains-data', name: 'Sains Data (Data Science)', category: 'Teknologi',
+        description: 'Menggabungkan statistika, pemrograman, dan pemahaman domain untuk mengolah data menjadi wawasan dan prediksi.',
+        smaSubjects: ['Matematika (Statistika)', 'Informatika / TIK', 'Ekonomi'],
+        courses: ['Statistika Terapan', 'Python untuk Data', 'Machine Learning', 'Visualisasi Data', 'Big Data'],
+        skills: ['Statistika & Peluang', 'Pemrograman Data & SQL', 'Visualisasi Data', 'Berpikir Analitis'],
+        careerOptions: ['Data Analyst', 'Data Scientist', 'Business Intelligence Analyst', 'Programmer'],
+        relatedProfessionIds: ['programmer']
+      },
+      {
+        id: 'kedokteran', name: 'Pendidikan Dokter (Kedokteran)', category: 'Kesehatan',
+        description: 'Mempelajari anatomi, fisiologi, patologi, farmakologi, dan keterampilan klinis untuk mendiagnosis serta mengobati pasien.',
+        smaSubjects: ['Biologi', 'Kimia', 'Fisika', 'Bahasa Inggris'],
+        courses: ['Anatomi & Fisiologi', 'Biokimia Kedokteran', 'Patologi Klinik', 'Farmakologi', 'Ilmu Penyakit Dalam'],
+        skills: ['Analisis Klinis', 'Ketahanan Fisik & Mental', 'Empati Pasien', 'Etika Kedokteran'],
+        careerOptions: ['Dokter Umum / Spesialis', 'Peneliti Medis', 'Konsultan Kesehatan'],
+        relatedProfessionIds: ['dokter']
+      },
+      {
+        id: 'keperawatan', name: 'Ilmu Keperawatan', category: 'Kesehatan',
+        description: 'Mendidik tenaga kesehatan profesional yang berfokus pada asuhan keperawatan holistik dan pemantauan pasien.',
+        smaSubjects: ['Biologi', 'Kimia', 'Sosiologi'],
+        courses: ['Dasar Keperawatan', 'Anatomi Fisiologi', 'Keperawatan Medikal Bedah', 'Keperawatan Anak', 'Etika Medis'],
+        skills: ['Empati Tinggi', 'Tindakan Klinis', 'Kerja Tim Medis', 'Ketahanan Emosional'],
+        careerOptions: ['Perawat Klinis', 'Perawat Komunitas', 'Koordinator Layanan Kesehatan'],
+        relatedProfessionIds: ['dokter']
+      },
+      {
+        id: 'farmasi', name: 'Farmasi', category: 'Kesehatan',
+        description: 'Mempelajari peracikan, formulasi, cara kerja obat dalam tubuh, keamanan sediaan farmasi, dan kontrol mutu obat.',
+        smaSubjects: ['Kimia', 'Biologi', 'Matematika'],
+        courses: ['Kimia Farmasi', 'Farmasetika', 'Farmakologi & Toksikologi', 'Farmasi Klinis', 'Fitokimia'],
+        skills: ['Ketelitian Laboratorium', 'Kimia & Biologi Terapan', 'Analisis Interaksi Obat', 'Edukasi Obat'],
+        careerOptions: ['Apoteker', 'Peneliti R&D Farmasi', 'Quality Control Kesehatan'],
+        relatedProfessionIds: ['dokter']
+      },
+      {
+        id: 'pendidikan-guru', name: 'Pendidikan Guru (PGSD / Bidang Studi)', category: 'Pendidikan',
+        description: 'Mempersiapkan calon pendidik menguasai materi ajar sekaligus metode pedagogi, psikologi belajar, dan evaluasi.',
+        smaSubjects: ['Bahasa Indonesia', 'Matematika', 'Sosiologi', 'Mapel Peminatan'],
+        courses: ['Psikologi Pendidikan', 'Strategi Pembelajaran', 'Evaluasi Belajar', 'Kurikulum', 'Microteaching'],
+        skills: ['Komunikasi Edukatif', 'Kesabaran & Empati', 'Desain Materi Ajar', 'Kepemimpinan Kelas'],
+        careerOptions: ['Guru Sekolah', 'Tutor Profesional', 'Pengembang Konten Belajar'],
+        relatedProfessionIds: ['guru']
+      },
+      {
+        id: 'teknologi-pendidikan', name: 'Teknologi Pendidikan', category: 'Pendidikan',
+        description: 'Merancang sistem pembelajaran modern, media interaktif, kurikulum pelatihan, dan platform e-learning.',
+        smaSubjects: ['Informatika / TIK', 'Bahasa Indonesia', 'Sosiologi'],
+        courses: ['Desain Instruksional', 'Media Digital Pembelajaran', 'Manajemen E-Learning', 'Evaluasi Pelatihan'],
+        skills: ['Perancangan Belajar', 'Kreativitas Multimedia', 'Psikologi Belajar', 'Riset Pelatihan'],
+        careerOptions: ['Instructional Designer', 'EdTech Specialist', 'Guru Inovatif', 'Corporate Trainer'],
+        relatedProfessionIds: ['guru', 'desainer-grafis']
+      },
+      {
+        id: 'dkv', name: 'Desain Komunikasi Visual (DKV)', category: 'Seni dan desain',
+        description: 'Mempelajari penyampaian pesan melalui ilustrasi, tipografi, fotografi, branding, dan desain antarmuka UI/UX.',
+        smaSubjects: ['Seni Budaya / Seni Rupa', 'Prakarya', 'Bahasa Indonesia', 'Informatika'],
+        courses: ['Nirmana & Tata Letak', 'Tipografi', 'Ilustrasi & Fotografi', 'Branding', 'Desain UI/UX'],
+        skills: ['Kepekaan Estetika', 'Tools Desain Digital', 'Berpikir Konseptual', 'Presentasi Karya'],
+        careerOptions: ['Desainer Grafis', 'UI/UX Designer', 'Illustrator', 'Art Director'],
+        relatedProfessionIds: ['desainer-grafis']
+      },
+      {
+        id: 'seni-kuliner', name: 'Seni Kuliner & Tata Boga', category: 'Seni dan desain',
+        description: 'Mempelajari teknik memasak profesional, pastry, keamanan pangan, food costing, dan manajemen dapur.',
+        smaSubjects: ['Prakarya & Kewirausahaan', 'Kimia Dasar', 'Biologi', 'Bahasa Inggris'],
+        courses: ['Teknik Pengolahan Makanan', 'Pastry & Bakery', 'Keamanan Pangan', 'Menu & Food Costing', 'Manajemen Dapur'],
+        skills: ['Teknik Memasak Presisi', 'Kreativitas Rasa', 'Higiene Pangan', 'Kerja Cepat'],
+        careerOptions: ['Koki (Chef)', 'Pastry Chef', 'R&D Pangan', 'Pengusaha Kuliner'],
+        relatedProfessionIds: ['koki-chef', 'pengusaha']
+      },
+      {
+        id: 'teknik-sipil', name: 'Teknik Sipil', category: 'Teknik',
+        description: 'Mempelajari perancangan, analisis kekuatan struktur, konstruksi, dan pemeliharaan gedung, jembatan, serta jalan.',
+        smaSubjects: ['Matematika', 'Fisika', 'Kimia'],
+        courses: ['Mekanika Teknik', 'Struktur Beton & Baja', 'Geoteknik', 'Teknik Transportasi', 'Manajemen Konstruksi'],
+        skills: ['Perhitungan Struktur', 'Gambar Teknik', 'Ketelitian & K3', 'Koordinasi Proyek'],
+        careerOptions: ['Insinyur Sipil', 'Site Engineer', 'Project Manager Konstruksi', 'Konsultan Infrastruktur'],
+        relatedProfessionIds: ['insinyur']
+      },
+      {
+        id: 'teknik-penerbangan', name: 'Teknik Penerbangan (Dirgantara)', category: 'Teknik',
+        description: 'Mempelajari aerodinamika, struktur pesawat, propulsi, avionik, dan perawatan pesawat terbang.',
+        smaSubjects: ['Fisika', 'Matematika', 'Bahasa Inggris', 'Kimia'],
+        courses: ['Aerodinamika', 'Mekanika Terbang', 'Struktur Pesawat', 'Sistem Propulsi', 'Kelaikudaraan Pesawat'],
+        skills: ['Fisika & Matematika Lanjut', 'Analisis Sistem Kompleks', 'Standar Keselamatan', 'Bahasa Inggris Teknis'],
+        careerOptions: ['Insinyur Dirgantara', 'Aircraft Maintenance Engineer', 'Flight Operations Analyst', 'Pilot (dengan lisensi terbang)'],
+        relatedProfessionIds: ['insinyur', 'pilot']
+      },
+      {
+        id: 'psikologi', name: 'Psikologi', category: 'Sosial dan humaniora',
+        description: 'Mempelajari perilaku manusia, proses berpikir, emosi, perkembangan individu, dan dinamika kelompok kerja.',
+        smaSubjects: ['Sosiologi', 'Biologi', 'Bahasa Indonesia', 'Matematika (Statistika)'],
+        courses: ['Psikologi Umum', 'Psikologi Perkembangan', 'Psikologi Sosial', 'Psikometri', 'Psikologi Industri'],
+        skills: ['Empati & Mendengarkan Aktif', 'Wawancara & Riset', 'Analisis Perilaku', 'Etika Kerahasiaan'],
+        careerOptions: ['HR Specialist', 'Konselor Pendidikan (studi lanjut)', 'UX Researcher', 'Guru BK'],
+        relatedProfessionIds: ['guru', 'pengusaha']
+      },
+      {
+        id: 'ilmu-komunikasi', name: 'Ilmu Komunikasi', category: 'Sosial dan humaniora',
+        description: 'Mengkaji strategi penyampaian pesan melalui media massa, media digital, hubungan masyarakat (PR), dan periklanan.',
+        smaSubjects: ['Bahasa Indonesia', 'Bahasa Inggris', 'Sosiologi', 'Antropologi'],
+        courses: ['Teori Komunikasi', 'Public Relations', 'Komunikasi Pemasaran', 'Produksi Media Digital', 'Riset Khalayak'],
+        skills: ['Public Speaking & Menulis', 'Strategi Media Sosial', 'Relasi Publik', 'Berpikir Kritis'],
+        careerOptions: ['Public Relations', 'Content Strategist', 'Brand Communication', 'Produser Media'],
+        relatedProfessionIds: ['desainer-grafis', 'pengusaha']
+      }
+    ];
+
+    // =========================================================================
+    // 3. TES MINAT DAN BAKAT (10 Pertanyaan + Sistem Skor Deterministik)
+    // =========================================================================
+    const CLUSTERS = {
+      TECH: {
+        name: 'Teknologi, Logika & Sistem Digital',
+        summary: 'Kamu tertarik memecahkan masalah dengan alur berpikir logis, pola sistematis, dan pemanfaatan teknologi digital.',
+        careerField: 'Pengembangan Perangkat Lunak, Data, & Sistem Informasi',
+        majors: [
+          { id: 'teknik-informatika', name: 'Teknik Informatika / Ilmu Komputer', reason: 'Mengasah logika algoritma dan pembangunan aplikasi dari nol.' },
+          { id: 'sistem-informasi', name: 'Sistem Informasi', reason: 'Menggabungkan teknologi dengan cara kerja sistem organisasi dan bisnis.' },
+          { id: 'sains-data', name: 'Sains Data (Data Science)', reason: 'Cocok jika kamu menikmati pengolahan angka, pola data, dan prediksi berbasis fakta.' }
+        ],
+        professions: [
+          { id: 'programmer', name: 'Programmer', reason: 'Mengubah masalah kompleks menjadi solusi aplikasi digital secara terstruktur.' },
+          { id: 'insinyur', name: 'Insinyur', reason: 'Menggunakan pendekatan analitis dan ketelitian teknis dalam merancang sistem.' },
+          { id: 'pengusaha', name: 'Pengusaha', reason: 'Memadukan keahlian teknologi untuk merintis produk digital.' }
+        ],
+        skillsToBuild: ['Belajar dasar logika pemrograman (Python/JavaScript)', 'Latih pemecahan masalah lewat soal algoritma', 'Buat proyek kecil seperti website sederhana']
+      },
+      HEALTH: {
+        name: 'Kesehatan, Sains Hayati & Kepedulian Klinis',
+        summary: 'Kamu memiliki ketertarikan kuat pada biologi/kimia serta dorongan membantu kesehatan manusia secara langsung.',
+        careerField: 'Medis, Klinis, Farmasi, & Pelayanan Kesehatan',
+        majors: [
+          { id: 'kedokteran', name: 'Pendidikan Dokter (Kedokteran)', reason: 'Memberi pemahaman mendalam tentang tubuh manusia, diagnosis, dan penanganan klinis.' },
+          { id: 'keperawatan', name: 'Ilmu Keperawatan', reason: 'Menyalurkan empati dan keterampilan klinis dalam mendampingi pemulihan pasien.' },
+          { id: 'farmasi', name: 'Farmasi', reason: 'Cocok bila menyukai kimia dan biologi di balik formulasi serta keamanan obat.' }
+        ],
+        professions: [
+          { id: 'dokter', name: 'Dokter', reason: 'Memadukan ketelitian sains medis dengan empati untuk membantu pasien.' },
+          { id: 'guru', name: 'Guru', reason: 'Mengedukasi siswa atau masyarakat tentang sains dan kesehatan.' },
+          { id: 'koki-chef', name: 'Koki (Chef)', reason: 'Mendalami kuliner sehat dan nutrisi pangan berbasis pemahaman bahan.' }
+        ],
+        skillsToBuild: ['Perkuat konsep Biologi dan Kimia', 'Latih ketelitian membaca informasi ilmiah', 'Ikuti kegiatan PMR atau relawan kesehatan di sekolah']
+      },
+      BIZ: {
+        name: 'Ekonomi, Bisnis & Kepemimpinan Strategis',
+        summary: 'Kamu peka melihat peluang, senang mengatur strategi, bernegosiasi, mengelola sumber daya, dan menimbang nilai ekonomi.',
+        careerField: 'Kewirausahaan, Manajemen, Keuangan, & Pemasaran',
+        majors: [
+          { id: 'manajemen', name: 'Manajemen', reason: 'Membekali strategi bisnis, pemasaran, operasional, dan kepemimpinan tim.' },
+          { id: 'akuntansi', name: 'Akuntansi', reason: 'Penting untuk membaca kesehatan keuangan, arus kas, dan keputusan berbasis angka.' },
+          { id: 'ilmu-ekonomi', name: 'Ilmu Ekonomi', reason: 'Mengasah analisis pasar, perilaku konsumen, serta biaya peluang secara luas.' }
+        ],
+        professions: [
+          { id: 'pengusaha', name: 'Pengusaha', reason: 'Memberi ruang luas menciptakan nilai, memimpin tim, dan mengelola strategi bisnis.' },
+          { id: 'desainer-grafis', name: 'Desainer Grafis', reason: 'Fokus pada strategi branding dan komunikasi visual untuk produk bisnis.' },
+          { id: 'programmer', name: 'Programmer', reason: 'Membuka peluang membangun solusi bisnis berbasis produk digital.' }
+        ],
+        skillsToBuild: ['Biasakan mencatat keuangan pribadi dan belajar biaya peluang', 'Latih komunikasi persuasif lewat organisasi/OSIS', 'Coba proyek kewirausahaan kecil di sekolah']
+      },
+      CREATIVE: {
+        name: 'Seni, Desain Visual & Ekspresi Kreatif',
+        summary: 'Kamu menonjol dalam imajinasi, kepekaan estetika, penyampaian pesan visual atau rasa, dan suka berkarya orisinal.',
+        careerField: 'Desain Komunikasi Visual, Media Kreatif, & Seni Kuliner',
+        majors: [
+          { id: 'dkv', name: 'Desain Komunikasi Visual (DKV)', reason: 'Wadah ideal mengasah komposisi visual, branding, ilustrasi, hingga UI/UX.' },
+          { id: 'ilmu-komunikasi', name: 'Ilmu Komunikasi', reason: 'Memperkuat kemampuan menyampaikan pesan kreatif ke audiens lewat media modern.' },
+          { id: 'seni-kuliner', name: 'Seni Kuliner & Tata Boga', reason: 'Menyalurkan kreativitas melalui inovasi rasa dan estetika penyajian.' }
+        ],
+        professions: [
+          { id: 'desainer-grafis', name: 'Desainer Grafis', reason: 'Mengubah ide abstrak menjadi karya visual yang komunikatif.' },
+          { id: 'koki-chef', name: 'Koki (Chef)', reason: 'Menyatukan kreativitas rasa dan tampilan hidangan dalam karya kuliner.' },
+          { id: 'pengusaha', name: 'Pengusaha', reason: 'Mengembangkan merek atau studio kreatif secara mandiri.' }
+        ],
+        skillsToBuild: ['Kumpulkan portofolio karya sejak SMA', 'Pelajari dasar Figma/Illustrator atau teknik dasar tata boga', 'Latih menerima kritik karya secara terbuka']
+      },
+      EDU_SOC: {
+        name: 'Pendidikan, Komunikasi & Pengembangan Manusia',
+        summary: 'Kamu senang berinteraksi, menjelaskan konsep rumit agar mudah dipahami, dan peduli pada perkembangan orang lain.',
+        careerField: 'Pendidikan, Psikologi, Komunikasi, & Pengembangan SDM',
+        majors: [
+          { id: 'pendidikan-guru', name: 'Pendidikan Guru (PGSD / Bidang Studi)', reason: 'Menyiapkan metode pedagogi dan kemampuan membimbing siswa.' },
+          { id: 'psikologi', name: 'Psikologi', reason: 'Membantu memahami perilaku, motivasi, dan karakter belajar manusia.' },
+          { id: 'teknologi-pendidikan', name: 'Teknologi Pendidikan', reason: 'Menggabungkan minat mengajar dengan desain materi belajar digital.' }
+        ],
+        professions: [
+          { id: 'guru', name: 'Guru', reason: 'Berperan langsung membimbing siswa dan menginspirasi generasi muda.' },
+          { id: 'dokter', name: 'Dokter', reason: 'Membutuhkan komunikasi empatik dan edukasi kesehatan ke pasien.' },
+          { id: 'pengusaha', name: 'Pengusaha', reason: 'Membangun lembaga pendidikan, kursus, atau tim kerja yang solid.' }
+        ],
+        skillsToBuild: ['Latih public speaking atau menjadi tutor sebaya', 'Latih merangkum materi sulit menjadi penjelasan sederhana', 'Aktif di organisasi atau komunitas sosial']
+      },
+      OPS_ENG: {
+        name: 'Teknik Rekayasa, Mekanika & Operasional Presisi',
+        summary: 'Kamu tertarik pada cara kerja mesin, bangunan, atau penerbangan, serta nyaman dengan prosedur teknis dan ketelitian.',
+        careerField: 'Rekayasa Teknik, Infrastruktur, Dirgantara, & Penerbangan',
+        majors: [
+          { id: 'teknik-sipil', name: 'Teknik Sipil', reason: 'Mempelajari perancangan struktur bangunan dan infrastruktur yang aman.' },
+          { id: 'teknik-penerbangan', name: 'Teknik Penerbangan (Dirgantara)', reason: 'Cocok jika tertarik pada fisika pesawat, aerodinamika, dan perawatan dirgantara.' },
+          { id: 'teknik-informatika', name: 'Teknik Informatika / Ilmu Komputer', reason: 'Relevan bila ingin menggabungkan rekayasa sistem dengan otomasi perangkat lunak.' }
+        ],
+        professions: [
+          { id: 'insinyur', name: 'Insinyur', reason: 'Mengaplikasikan fisika dan matematika untuk membangun solusi teknis nyata.' },
+          { id: 'pilot', name: 'Pilot', reason: 'Membutuhkan ketelitian tinggi, kedisiplinan prosedur, dan pemahaman navigasi.' },
+          { id: 'programmer', name: 'Programmer', reason: 'Merancang sistem otomasi dan kontrol berbasis logika presisi.' }
+        ],
+        skillsToBuild: ['Perkuat Matematika dan Fisika (mekanika)', 'Latih ketelitian prosedur serta manajemen fokus', 'Perkuat Bahasa Inggris teknis standar industri']
+      }
+    };
+
+    const QUIZ_QUESTIONS = [
+      {
+        id: 1, aspect: 'Mata Pelajaran yang Disukai',
+        question: 'Dari kelompok mata pelajaran SMA berikut, mana yang paling sering membuatmu antusias saat belajar?',
+        options: [
+          { label: 'Matematika, Informatika/TIK, atau Fisika', weights: { TECH: 3, OPS_ENG: 2 } },
+          { label: 'Biologi dan Kimia', weights: { HEALTH: 3, OPS_ENG: 1 } },
+          { label: 'Ekonomi, Sosiologi, atau Bahasa', weights: { BIZ: 2, EDU_SOC: 2 } },
+          { label: 'Seni Budaya, Desain, atau Prakarya', weights: { CREATIVE: 3, BIZ: 1 } }
+        ]
+      },
+      {
+        id: 2, aspect: 'Aktivitas yang Diminati',
+        question: 'Jika punya waktu luang di akhir pekan, aktivitas mana yang paling ingin kamu lakukan?',
+        options: [
+          { label: 'Mengutak-atik aplikasi, membuat program kecil, atau membongkar cara kerja alat', weights: { TECH: 2, OPS_ENG: 2 } },
+          { label: 'Membuat desain poster, mengedit video, atau mencoba resep masakan baru', weights: { CREATIVE: 3, BIZ: 1 } },
+          { label: 'Mengikuti kegiatan relawan sosial, mengajar adik kelas, atau berdiskusi', weights: { EDU_SOC: 3, HEALTH: 1 } },
+          { label: 'Merencanakan jualan kecil-kecilan atau menyusun strategi acara sekolah', weights: { BIZ: 3, EDU_SOC: 1 } }
+        ]
+      },
+      {
+        id: 3, aspect: 'Kemampuan yang Dimiliki',
+        question: 'Menurut teman-temanmu, kemampuan apa yang paling menonjol dalam dirimu?',
+        options: [
+          { label: 'Cepat memahami alur logika, angka, dan menganalisis kesalahan teknis', weights: { TECH: 3, OPS_ENG: 2 } },
+          { label: 'Teliti, tenang saat kondisi darurat, dan peduli pada detail kondisi orang lain', weights: { HEALTH: 2, OPS_ENG: 2 } },
+          { label: 'Pandai menjelaskan sesuatu dengan sabar dan mudah akrab dengan orang baru', weights: { EDU_SOC: 3, BIZ: 1 } },
+          { label: 'Punya ide visual yang unik serta peka terhadap warna, tampilan, atau rasa', weights: { CREATIVE: 3 } }
+        ]
+      },
+      {
+        id: 4, aspect: 'Lingkungan Kerja yang Diinginkan',
+        question: 'Suasana kerja seperti apa yang paling membuatmu merasa nyaman dan produktif?',
+        options: [
+          { label: 'Lingkungan digital/kantor modern yang fokus pada penyelesaian masalah sistem & data', weights: { TECH: 3, BIZ: 1 } },
+          { label: 'Rumah sakit, klinik, atau laboratorium riset untuk membantu kesehatan', weights: { HEALTH: 3 } },
+          { label: 'Lingkungan lapangan, proyek konstruksi, kokpit, atau bengkel rekayasa berstandar tinggi', weights: { OPS_ENG: 3 } },
+          { label: 'Studio kreatif, dapur kuliner, ruang kelas interaktif, atau ruang pertemuan bisnis', weights: { CREATIVE: 2, BIZ: 1, EDU_SOC: 1 } }
+        ]
+      },
+      {
+        id: 5, aspect: 'Bidang Pekerjaan yang Menarik',
+        question: 'Bidang pekerjaan mana yang paling membuatmu penasaran untuk ditekuni di masa depan?',
+        options: [
+          { label: 'Teknologi digital, pengembangan aplikasi, dan rekayasa infrastruktur modern', weights: { TECH: 2, OPS_ENG: 2 } },
+          { label: 'Pelayanan medis, penelitian penyakit, dan edukasi kesehatan masyarakat', weights: { HEALTH: 3, EDU_SOC: 1 } },
+          { label: 'Kewirausahaan, manajemen perusahaan, pemasaran, dan analisis keuangan', weights: { BIZ: 3 } },
+          { label: 'Industri kreatif, desain merek, kuliner profesional, atau dunia pendidikan', weights: { CREATIVE: 2, EDU_SOC: 2 } }
+        ]
+      },
+      {
+        id: 6, aspect: 'Peran dalam Tugas Kelompok',
+        question: 'Saat mengerjakan proyek kelompok di sekolah, peran apa yang paling sering kamu ambil?',
+        options: [
+          { label: 'Mengatur pembagian tugas, menjaga jadwal, dan mempresentasikan hasil akhir', weights: { BIZ: 2, EDU_SOC: 2 } },
+          { label: 'Menyiapkan bagian teknis, perhitungan data, atau merakit alat/aplikasi', weights: { TECH: 2, OPS_ENG: 2 } },
+          { label: 'Mendesain tampilan slide, poster, atau mempercantik hasil karya kelompok', weights: { CREATIVE: 3 } },
+          { label: 'Meneliti referensi ilmiah secara cermat dan memastikan tidak ada detail yang keliru', weights: { HEALTH: 3, TECH: 1 } }
+        ]
+      },
+      {
+        id: 7, aspect: 'Jenis Masalah yang Suka Dipecahkan',
+        question: 'Tantangan seperti apa yang menurutmu paling seru untuk diselesaikan?',
+        options: [
+          { label: 'Mencari tahu mengapa sebuah kode program atau mesin tidak berjalan semestinya', weights: { TECH: 2, OPS_ENG: 2 } },
+          { label: 'Membantu teman memahami pelajaran sulit atau menyelesaikan konflik antarteman', weights: { EDU_SOC: 3 } },
+          { label: 'Mencari cara agar suatu produk lebih diminati pembeli dan tetap menguntungkan', weights: { BIZ: 3 } },
+          { label: 'Menggabungkan informasi medis/ilmiah untuk menemukan penyebab suatu gejala', weights: { HEALTH: 3 } }
+        ]
+      },
+      {
+        id: 8, aspect: 'Dampak yang Ingin Diberikan',
+        question: 'Kontribusi seperti apa yang paling membuatmu bangga jika berhasil mencapainya nanti?',
+        options: [
+          { label: 'Menyelamatkan atau meningkatkan kualitas kesehatan banyak pasien', weights: { HEALTH: 3 } },
+          { label: 'Menciptakan teknologi atau infrastruktur yang memudahkan kehidupan jutaan orang', weights: { TECH: 2, OPS_ENG: 2 } },
+          { label: 'Membangun usaha yang membuka lapangan kerja dan memberi solusi kebutuhan pasar', weights: { BIZ: 3 } },
+          { label: 'Menginspirasi murid melalui pendidikan atau menghasilkan karya seni/kuliner yang dikenang', weights: { EDU_SOC: 2, CREATIVE: 2 } }
+        ]
+      },
+      {
+        id: 9, aspect: 'Gaya Kerja Sehari-hari',
+        question: 'Bagaimana gaya belajarmu atau caramu bekerja yang paling efektif?',
+        options: [
+          { label: 'Terstruktur, mengikuti prosedur keselamatan dan langkah kerja yang presisi', weights: { OPS_ENG: 3, HEALTH: 1 } },
+          { label: 'Eksperimental, bebas mengeksplorasi ide baru tanpa terlalu kaku pada satu pola', weights: { CREATIVE: 3, BIZ: 1 } },
+          { label: 'Analitis, senang membandingkan data dan mencari pola sebab-akibat', weights: { TECH: 2, BIZ: 2 } },
+          { label: 'Kolaboratif, lebih bersemangat jika berdiskusi dan bertukar pikiran dengan banyak orang', weights: { EDU_SOC: 3, HEALTH: 1 } }
+        ]
+      },
+      {
+        id: 10, aspect: 'Minat Topik Bacaan / Konten',
+        question: 'Topik video atau artikel apa yang paling sering menarik perhatianmu tanpa terasa membosankan?',
+        options: [
+          { label: 'Perkembangan AI, coding, teknik penerbangan, atau cara kerja bangunan megah', weights: { TECH: 2, OPS_ENG: 2 } },
+          { label: 'Fakta tubuh manusia, dunia kedokteran, kesehatan mental, dan riset medis', weights: { HEALTH: 3, EDU_SOC: 1 } },
+          { label: 'Kisah jatuh bangun pendiri bisnis, strategi keuangan, dan tren ekonomi', weights: { BIZ: 3 } },
+          { label: 'Proses desain grafis, ulasan kuliner/masak profesional, dan metode belajar kreatif', weights: { CREATIVE: 2, EDU_SOC: 2 } }
+        ]
+      }
+    ];
+
+    function calculateQuizResult(answers) {
+      const scores = { TECH: 0, HEALTH: 0, BIZ: 0, CREATIVE: 0, EDU_SOC: 0, OPS_ENG: 0 };
+      QUIZ_QUESTIONS.forEach((q, idx) => {
+        const chosenIdx = answers[idx];
+        if (chosenIdx !== undefined && q.options[chosenIdx]) {
+          const weights = q.options[chosenIdx].weights;
+          Object.keys(weights).forEach((key) => { scores[key] += weights[key]; });
+        }
+      });
+
+      const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const topKey = sorted[0][0];
+      const secondKey = sorted[1][0];
+      const maxScore = Math.max(...Object.values(scores), 1);
+
+      return {
+        topKey, secondKey,
+        topCluster: CLUSTERS[topKey],
+        secondCluster: CLUSTERS[secondKey],
+        scores, sorted, maxScore
+      };
+    }
+
+    // =========================================================================
+    // 4. MODE DEMO CERDAS CAREERBOT (Jika Backend OpenAI Belum Aktif)
+    // =========================================================================
+    function generateDemoCareerBotReply(userMessage, quizResult) {
+      const q = userMessage.toLowerCase().trim();
+
+      if ((q.includes('perbedaan') || q.includes('beda') || q.includes('banding')) && q.includes('manajemen') && q.includes('akuntansi')) {
+        return (
+          'Perbandingan Manajemen vs Akuntansi:\n\n' +
+          '1. Fokus Utama:\n' +
+          '• Manajemen: strategi bisnis, pemasaran, SDM, operasional, dan kepemimpinan.\n' +
+          '• Akuntansi: pencatatan transaksi, laporan keuangan, audit, perpajakan, dan analisis biaya.\n\n' +
+          '2. Kelebihan & Tantangan:\n' +
+          '• Manajemen memberi wawasan bisnis luas, tetapi persaingannya ramai sehingga butuh keahlian khusus.\n' +
+          '• Akuntansi punya jalur profesi teknis yang jelas, namun menuntut ketelitian tinggi terhadap angka dan regulasi.\n\n' +
+          '3. Biaya Peluang: Suka strategi & tim → Manajemen; nyaman bekerja terstruktur dengan laporan angka → Akuntansi.'
+        );
+      }
+
+      if ((q.includes('perbedaan') || q.includes('beda') || q.includes('banding')) && q.includes('informatika') && q.includes('sistem informasi')) {
+        return (
+          'Perbandingan Teknik Informatika vs Sistem Informasi:\n\n' +
+          '• Teknik Informatika fokus pada algoritma, matematika komputasi, arsitektur perangkat lunak, dan AI.\n' +
+          '• Sistem Informasi menggabungkan dasar pemrograman dengan proses bisnis dan manajemen proyek TI.\n\n' +
+          'Suka ngoding mendalam → Teknik Informatika. Suka menjembatani teknologi & bisnis → Sistem Informasi.'
+        );
+      }
+
+      if (q.includes('ekonomi') && (q.includes('jurusan') || q.includes('cocok') || q.includes('suka'))) {
+        return (
+          'Jika kamu suka pelajaran Ekonomi, beberapa jurusan yang cocok antara lain:\n\n' +
+          '1. Ilmu Ekonomi: analisis pasar, kebijakan ekonomi, investasi, dan biaya peluang.\n' +
+          '2. Manajemen: strategi bisnis, pemasaran, pengelolaan SDM, dan kewirausahaan.\n' +
+          '3. Akuntansi: laporan keuangan, audit, dan perpajakan.\n\n' +
+          'Cek rincian mapel SMA dan mata kuliahnya di menu Rekomendasi Jurusan!'
+        );
+      }
+
+      if (q.includes('kreatif') && (q.includes('profesi') || q.includes('cocok') || q.includes('karier'))) {
+        return (
+          'Profesi potensial untuk orang kreatif antara lain:\n\n' +
+          '• Desainer Grafis / UI-UX Designer (jurusan relevan: DKV).\n' +
+          '• Koki (Chef) / Food Creator (jurusan relevan: Seni Kuliner & Tata Boga).\n' +
+          '• Pengusaha Kreatif / Content Strategist (jurusan relevan: Ilmu Komunikasi atau Manajemen).\n\n' +
+          'Tantangan bidang kreatif: siap menghadapi revisi klien dan rutin membangun portofolio sejak SMA.'
+        );
+      }
+
+      if (q.includes('cara memilih jurusan') || q.includes('memilih jurusan') || q.includes('bingung pilih jurusan')) {
+        return (
+          '4 langkah memilih jurusan kuliah untuk siswa SMA:\n\n' +
+          '1. Kenali Minat & Bakat: coba Tes Minat dan Bakat di PlanCareer.\n' +
+          '2. Cek Mata Kuliahnya: pelajari apa yang dipelajari selama 4 tahun kuliah.\n' +
+          '3. Pertimbangkan Biaya Peluang: pahami lama studi, biaya, dan tantangan tiap profesi.\n' +
+          '4. Bangun Skill Pendukung: jurusan memberi fondasi ilmu, sedangkan karier juga ditentukan portofolio dan pengalaman.'
+        );
+      }
+
+      if ((q.includes('hasil tes') || q.includes('minat saya') || q.includes('profil saya')) && quizResult) {
+        const c = quizResult.topCluster;
+        return (
+          `Berdasarkan Hasil Tes Minat & Bakatmu, minat utamamu adalah ${c.name}.\n\n` +
+          `• Bidang Karier: ${c.careerField}\n` +
+          `• Rekomendasi Jurusan: ${c.majors.map((m) => m.name).join(', ')}\n` +
+          `• Rekomendasi Profesi: ${c.professions.map((p) => p.name).join(', ')}\n\n` +
+          `Saran skill awal: ${c.skillsToBuild[0]}. Ada jurusan atau profesi yang ingin dibandingkan?`
+        );
+      }
+
+      const matchedProf = PROFESSIONS.find(
+        (p) =>
+          q.includes(p.id.replace('-', ' ')) ||
+          q.includes(p.name.toLowerCase()) ||
+          (p.id === 'koki-chef' && (q.includes('koki') || q.includes('chef')))
+      );
+      if (matchedProf) {
+        return (
+          `Profil profesi ${matchedProf.name} (${matchedProf.category}):\n\n` +
+          `• Peran: ${matchedProf.description}\n` +
+          `• Jurusan Relevan: ${matchedProf.relevantMajors.join('; ')} (jurusan mendukung kompetensi, karier tetap dipengaruhi skill & pengalaman).\n` +
+          `• Prospek: ${matchedProf.prospects}\n` +
+          `• Tantangan: ${matchedProf.challenges}\n\n` +
+          `Skill awal untuk SMA: ${matchedProf.skills.slice(0, 3).join(', ')}.`
+        );
+      }
+
+      const matchedMajor = MAJORS.find((m) => q.includes(m.name.toLowerCase()) || q.includes(m.id.replace('-', ' ')));
+      if (matchedMajor) {
+        return (
+          `Informasi jurusan ${matchedMajor.name} (${matchedMajor.category}):\n\n` +
+          `• Fokus Studi: ${matchedMajor.description}\n` +
+          `• Mapel SMA Relevan: ${matchedMajor.smaSubjects.join(', ')}\n` +
+          `• Contoh Mata Kuliah: ${matchedMajor.courses.slice(0, 4).join(', ')}\n` +
+          `• Pilihan Profesi: ${matchedMajor.careerOptions.join(', ')}`
+        );
+      }
+
+      if (q.includes('biologi') || q.includes('kimia') || q.includes('kesehatan')) {
+        return 'Dengan minat Biologi/Kimia, pertimbangkan Pendidikan Dokter, Ilmu Keperawatan, atau Farmasi. Perhatikan juga lama studi dan lingkungan kerja (klinis vs laboratorium).';
+      }
+
+      if (q.includes('matematika') || q.includes('fisika') || q.includes('coding') || q.includes('teknologi')) {
+        return 'Dengan minat Matematika/Fisika/Teknologi, kamu bisa menimbang Teknik Informatika, Sistem Informasi, Sains Data, Teknik Sipil, atau Teknik Penerbangan.';
+      }
+
+      return (
+        'Terima kasih sudah bercerita! Sebagai CareerBot (Mode Demo), aku siap membantumu merencanakan karier dari SMA hingga kuliah.\n\n' +
+        'Coba sebutkan:\n' +
+        '1. Mata pelajaran atau aktivitas yang kamu sukai,\n' +
+        '2. Dua jurusan atau profesi yang ingin dibandingkan,\n' +
+        (quizResult
+          ? `3. Atau ketik "bahas hasil tes saya" untuk mendiskusikan profil ${quizResult.topCluster.name}.`
+          : '3. Atau kerjakan Tes Minat dan Bakat terlebih dahulu.')
+      );
+    }
+
+    // =========================================================================
+    // 5. KOMPONEN GAMBAR HERO (Dengan Fallback SVG)
+    // =========================================================================
+    function HeroStudioVisual() {
+      const [imgFailed, setImgFailed] = useState(false);
+
+      return (
+        <div className="hero-visual-card">
+          <div className="hero-image-wrap">
+            {!imgFailed ? (
+              <img
+                src="https://plus.unsplash.com/premium_photo-1682124192684-4d2e54febce0?auto=format&fit=crop&w=1200&q=80"
+                alt="Siswa SMA merencanakan karier masa depan dan memilih jurusan kuliah"
+                onError={() => setImgFailed(true)}
+              />
+            ) : (
+              <svg viewBox="0 0 800 600" width="100%" height="100%" role="img" aria-label="Career Planning Studio">
+                <rect width="800" height="600" fill="#192640" />
+                <circle cx="650" cy="110" r="140" fill="rgba(128,0,32,0.25)" />
+                <rect x="110" y="110" width="580" height="340" rx="20" fill="#101A30" stroke="#35415A" strokeWidth="2" />
+                <rect x="145" y="150" width="230" height="24" rx="8" fill="#800020" />
+                <rect x="145" y="195" width="320" height="14" rx="6" fill="#35415A" />
+                <rect x="145" y="265" width="160" height="135" rx="14" fill="#192640" stroke="#35415A" strokeWidth="2" />
+                <rect x="325" y="265" width="160" height="135" rx="14" fill="#192640" stroke="#800020" strokeWidth="2" />
+                <rect x="505" y="265" width="150" height="135" rx="14" fill="#192640" stroke="#35415A" strokeWidth="2" />
+              </svg>
+            )}
+            <div className="hero-image-overlay">
+              <div className="hero-image-caption-title">Career Planning Studio untuk Siswa SMA</div>
+              <div className="hero-image-caption-sub">
+                Petakan minat, bandingkan jurusan kuliah, dan pahami realita tiap profesi secara objektif.
+              </div>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    // =========================================================================
+    // 6. APLIKASI UTAMA (Semua Tampilan UI)
+    // =========================================================================
+    function App() {
+      const [activePage, setActivePage] = useState('beranda');
+      const [menuOpen, setMenuOpen] = useState(false);
+
+      const [quickProfId, setQuickProfId] = useState(PROFESSIONS[0].id);
+      const [selectedProfId, setSelectedProfId] = useState(PROFESSIONS[0].id);
+
+      const [quizStep, setQuizStep] = useState(0);
+      const [quizAnswers, setQuizAnswers] = useState({});
+      const [quizCompleted, setQuizCompleted] = useState(false);
+
+      const [majorSearch, setMajorSearch] = useState('');
+      const [majorCategory, setMajorCategory] = useState('Semua');
+      const [selectedMajorId, setSelectedMajorId] = useState(MAJORS[0].id);
+      const [showRelevantProfPanel, setShowRelevantProfPanel] = useState(false);
+
+      const initialBotMessage = {
+        id: 'welcome-1',
+        sender: 'bot',
+        text: 'Halo! Aku CareerBot dari PlanCareer. Aku siap membantumu mengenali minat dan bakat, membandingkan jurusan kuliah, memahami prospek kerja, serta mempertimbangkan tantangan tiap profesi. Ada rencana karier atau jurusan yang sedang kamu pikirkan?'
+      };
+
+      const [chatMessages, setChatMessages] = useState(() => {
+        try {
+          const saved = sessionStorage.getItem('plancareer_chat_history');
+          return saved ? JSON.parse(saved) : [initialBotMessage];
+        } catch {
+          return [initialBotMessage];
+        }
+      });
+      const [chatInput, setChatInput] = useState('');
+      const [isBotTyping, setIsBotTyping] = useState(false);
+      const [chatMode, setChatMode] = useState('auto');
+      const [chatNotice, setChatNotice] = useState('');
+      const chatBottomRef = useRef(null);
+
+      const quizResult = useMemo(() => (quizCompleted ? calculateQuizResult(quizAnswers) : null), [quizCompleted, quizAnswers]);
+
+      useEffect(() => {
+        try { sessionStorage.setItem('plancareer_chat_history', JSON.stringify(chatMessages)); } catch {}
+      }, [chatMessages]);
+
+      useEffect(() => {
+        if (activePage === 'konsultasi' && chatBottomRef.current) {
+          chatBottomRef.current.scrollIntoView({ behavior: 'smooth' });
+        }
+      }, [chatMessages, isBotTyping, activePage]);
+
+      const navigateTo = (page) => {
+        setActivePage(page);
+        setMenuOpen(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const openProfessionDetail = (profId) => {
+        setSelectedProfId(profId);
+        navigateTo('profesi');
+      };
+
+      const openMajorDetail = (majorId) => {
+        setMajorCategory('Semua');
+        setMajorSearch('');
+        setSelectedMajorId(majorId);
+        setShowRelevantProfPanel(false);
+        navigateTo('jurusan');
+      };
+
+      const filteredMajors = useMemo(() => {
+        return MAJORS.filter((m) => {
+          const matchCat = majorCategory === 'Semua' || m.category === majorCategory;
+          const kw = majorSearch.trim().toLowerCase();
+          const matchSearch =
+            !kw ||
+            m.name.toLowerCase().includes(kw) ||
+            m.description.toLowerCase().includes(kw) ||
+            m.smaSubjects.some((s) => s.toLowerCase().includes(kw)) ||
+            m.careerOptions.some((c) => c.toLowerCase().includes(kw));
+          return matchCat && matchSearch;
+        });
+      }, [majorCategory, majorSearch]);
+
+      const activeMajor = useMemo(() => filteredMajors.find((m) => m.id === selectedMajorId) || filteredMajors[0] || null, [filteredMajors, selectedMajorId]);
+      const activeProfession = useMemo(() => PROFESSIONS.find((p) => p.id === selectedProfId) || PROFESSIONS[0], [selectedProfId]);
+      const quickProfession = useMemo(() => PROFESSIONS.find((p) => p.id === quickProfId) || PROFESSIONS[0], [quickProfId]);
+
+      const sendMessageToCareerBot = async (customText) => {
+        const text = (typeof customText === 'string' ? customText : chatInput).trim();
+        if (!text || isBotTyping) return;
+
+        const userMsg = { id: 'u-' + Date.now(), sender: 'user', text };
+        const updatedHistory = [...chatMessages, userMsg];
+        setChatMessages(updatedHistory);
+        if (typeof customText !== 'string') setChatInput('');
+        setIsBotTyping(true);
+        setChatNotice('');
+
+        try {
+          if (window.location.protocol === 'file:') throw new Error('LOCAL_FILE_PREVIEW');
+
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 12000);
+
+          const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: controller.signal,
+            body: JSON.stringify({
+              messages: updatedHistory.slice(-12).map((m) => ({
+                role: m.sender === 'user' ? 'user' : 'assistant',
+                content: m.text
+              })),
+              quizSummary: quizResult
+                ? {
+                    primaryInterest: quizResult.topCluster.name,
+                    careerField: quizResult.topCluster.careerField,
+                    recommendedMajors: quizResult.topCluster.majors.map((m) => m.name),
+                    recommendedProfessions: quizResult.topCluster.professions.map((p) => p.name)
+                  }
+                : null
+            })
+          });
+
+          clearTimeout(timeoutId);
+          if (!response.ok) throw new Error('BACKEND_UNAVAILABLE');
+
+          const data = await response.json();
+          if (!data || !data.reply) throw new Error('EMPTY_REPLY');
+
+          setChatMode('openai');
+          setChatMessages((prev) => [...prev, { id: 'b-' + Date.now(), sender: 'bot', text: data.reply }]);
+        } catch (err) {
+          setChatMode('demo');
+          if (err.message !== 'LOCAL_FILE_PREVIEW') {
+            setChatNotice('Backend OpenAI belum aktif — CareerBot berjalan dalam Mode Demo Otomatis.');
+          }
+          await new Promise((r) => setTimeout(r, 500));
+          const demoReply = generateDemoCareerBotReply(text, quizResult);
+          setChatMessages((prev) => [...prev, { id: 'b-' + Date.now(), sender: 'bot', text: demoReply }]);
+        } finally {
+          setIsBotTyping(false);
+        }
+      };
+
+      const openConsultWithPrompt = (promptText) => {
+        navigateTo('konsultasi');
+        if (promptText) sendMessageToCareerBot(promptText);
+      };
+
+      const clearChatHistory = () => {
+        setChatMessages([initialBotMessage]);
+        setChatNotice('');
+        try { sessionStorage.removeItem('plancareer_chat_history'); } catch {}
+      };
+
+      const handleNextQuiz = () => {
+        if (quizAnswers[quizStep] === undefined) return;
+        if (quizStep < QUIZ_QUESTIONS.length - 1) {
+          setQuizStep((s) => s + 1);
+        } else {
+          setQuizCompleted(true);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      };
+
+      const handleResetQuiz = () => {
+        setQuizAnswers({});
+        setQuizStep(0);
+        setQuizCompleted(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      const navItems = [
+        { id: 'beranda', label: 'Beranda', sub: 'Halaman utama & pilih cepat profesi' },
+        { id: 'tes', label: 'Tes Minat dan Bakat', sub: '10 pertanyaan pemetaan potensi SMA' },
+        { id: 'profesi', label: 'Daftar Profesi', sub: 'Rincian 8 profesi & realita kerja' },
+        { id: 'jurusan', label: 'Rekomendasi Jurusan', sub: 'Cari & filter jurusan kuliah' },
+        { id: 'konsultasi', label: 'Konsultasi Karier', sub: 'Tanya jawab bersama CareerBot AI' }
+      ];
+
+      const quickQuestions = [
+        'Aku suka pelajaran ekonomi, jurusan apa yang cocok?',
+        'Apa perbedaan Manajemen dan Akuntansi?',
+        'Profesi apa yang cocok untuk orang kreatif?',
+        'Bagaimana cara memilih jurusan kuliah?'
+      ];
+
+      return (
+        <div>
+          {/* HEADER */}
+          <header className="site-header">
+            <div className="container header-inner">
+              <button type="button" className="brand-logo" onClick={() => navigateTo('beranda')} aria-label="PlanCareer Beranda">
+                <span className="brand-mark">P</span>
+                <span className="brand-text">
+                  <span className="brand-plan">Plan</span>
+                  <span className="brand-career">Career</span>
+                </span>
+              </button>
+
+              <button
+                type="button"
+                className={`hamburger-btn ${menuOpen ? 'open' : ''}`}
+                onClick={() => setMenuOpen((o) => !o)}
+                aria-label={menuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'}
+                aria-expanded={menuOpen}
+              >
+                <span className="hamburger-line"></span>
+                <span className="hamburger-line"></span>
+                <span className="hamburger-line"></span>
+              </button>
+            </div>
+          </header>
+
+          {/* MENU HAMBURGER */}
+          {menuOpen && (
+            <>
+              <div className="nav-backdrop" onClick={() => setMenuOpen(false)}></div>
+              <nav className="nav-drawer" aria-label="Menu Navigasi PlanCareer">
+                <ul className="nav-list">
+                  {navItems.map((item) => (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className={`nav-item-btn ${activePage === item.id ? 'active' : ''}`}
+                        onClick={() => navigateTo(item.id)}
+                      >
+                        <div>
+                          <span>{item.label}</span>
+                          <span className="nav-item-sub">{item.sub}</span>
+                        </div>
+                        <span>→</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            </>
+          )}
+
+          {/* MAIN */}
+          <main className="container main-section">
+            {/* 1. BERANDA */}
+            {activePage === 'beranda' && (
+              <div>
+                <div className="hero-grid">
+                  <div>
+                    <div className="hero-badge">
+                      <span className="badge-dot"></span>
+                      <span>PlanCareer • Eksplorasi Profesi & Konsultasi Karier AI</span>
+                    </div>
+
+                    <h1 className="hero-title">Temukan Arah Profesi Masa Depanmu.</h1>
+
+                    <p className="hero-desc">
+                      Kenali potensi dirimu, analisis jalur akademik SMA hingga perguruan tinggi,
+                      dan pertimbangkan biaya peluang setiap pilihan karier bersama asisten AI.
+                    </p>
+
+                    <div className="hero-actions">
+                      <button type="button" className="btn-primary" onClick={() => navigateTo('konsultasi')}>
+                        Mulai Konsultasi Karier →
+                      </button>
+                      <button type="button" className="text-link-btn" onClick={() => navigateTo('profesi')}>
+                        Jelajahi daftar profesi
+                      </button>
+                    </div>
+
+                    <div className="quick-prof-box">
+                      <div className="quick-prof-label">Pilih cepat untuk melihat rincian 3 bagian profesi:</div>
+                      <div className="prof-pill-group">
+                        {PROFESSIONS.map((prof) => (
+                          <button
+                            key={prof.id}
+                            type="button"
+                            className={`prof-pill ${quickProfId === prof.id ? 'selected' : ''}`}
+                            onClick={() => setQuickProfId(prof.id)}
+                          >
+                            {prof.name}
+                          </button>
+                        ))}
+                      </div>
+
+                      <div key={quickProfession.id} className="quick-preview-card">
+                        <div className="quick-preview-header">
+                          <div className="quick-preview-title">{quickProfession.name}</div>
+                          <span className="tag-maroon">{quickProfession.category}</span>
+                        </div>
+
+                        <div className="three-parts-grid">
+                          <div className="part-mini">
+                            <div className="part-mini-title">1. Peran & Tugas</div>
+                            <p className="part-mini-text">{quickProfession.quickSummary.bagian1}</p>
+                          </div>
+                          <div className="part-mini">
+                            <div className="part-mini-title">2. Jalur & Skill</div>
+                            <p className="part-mini-text">{quickProfession.quickSummary.bagian2}</p>
+                          </div>
+                          <div className="part-mini">
+                            <div className="part-mini-title">3. Prospek & Tantangan</div>
+                            <p className="part-mini-text">{quickProfession.quickSummary.bagian3}</p>
+                          </div>
+                        </div>
+
+                        <div className="quick-preview-footer">
+                          <button type="button" className="btn-secondary" onClick={() => openProfessionDetail(quickProfession.id)}>
+                            Lihat Detail Lengkap
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-primary"
+                            style={{ padding: '10px 16px', fontSize: '13.5px' }}
+                            onClick={() => openConsultWithPrompt(`Jelaskan prospek dan tantangan profesi ${quickProfession.name}`)}
+                          >
+                            Tanya CareerBot →
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div>
+                    <HeroStudioVisual />
+                  </div>
+                </div>
+
+                <section className="section-divider">
+                  <h2 className="section-heading">Langkah Terarah dari Bangku SMA</h2>
+                  <p className="section-subheading">Gunakan seluruh fitur PlanCareer untuk memetakan minat, jurusan kuliah, dan konsultasi karier.</p>
+
+                  <div className="cards-grid-4">
+                    <button type="button" className="feature-card" onClick={() => navigateTo('tes')}>
+                      <div>
+                        <div className="feature-icon">01</div>
+                        <h3>Tes Minat dan Bakat</h3>
+                        <p>10 pertanyaan untuk memetakan minat utama, jurusan, dan profesi yang relevan.</p>
+                      </div>
+                      <span className="feature-cta">Mulai Tes →</span>
+                    </button>
+
+                    <button type="button" className="feature-card" onClick={() => navigateTo('profesi')}>
+                      <div>
+                        <div className="feature-icon">02</div>
+                        <h3>Daftar Profesi</h3>
+                        <p>Pelajari tugas harian, keterampilan, prospek, serta tantangan 8 profesi populer.</p>
+                      </div>
+                      <span className="feature-cta">Buka Daftar →</span>
+                    </button>
+
+                    <button type="button" className="feature-card" onClick={() => navigateTo('jurusan')}>
+                      <div>
+                        <div className="feature-icon">03</div>
+                        <h3>Rekomendasi Jurusan</h3>
+                        <p>Cari jurusan kuliah berdasarkan bidang, mapel SMA, dan contoh mata kuliahnya.</p>
+                      </div>
+                      <span className="feature-cta">Cari Jurusan →</span>
+                    </button>
+
+                    <button type="button" className="feature-card" onClick={() => navigateTo('konsultasi')}>
+                      <div>
+                        <div className="feature-icon">04</div>
+                        <h3>Konsultasi CareerBot AI</h3>
+                        <p>Tanya apa saja, bandingkan dua jurusan, dan hitung biaya peluang kariermu.</p>
+                      </div>
+                      <span className="feature-cta">Chat Sekarang →</span>
+                    </button>
+                  </div>
+                </section>
+              </div>
+            )}
+
+            {/* 2. TES MINAT DAN BAKAT */}
+            {activePage === 'tes' && (
+              <div>
+                <div className="page-header-row">
+                  <div>
+                    <h1 className="section-heading">Tes Minat dan Bakat Siswa SMA</h1>
+                    <p className="section-subheading" style={{ marginBottom: 0 }}>Jawab 10 pertanyaan berikut sesuai kecenderungan dirimu.</p>
+                  </div>
+                  <button type="button" className="btn-secondary" onClick={() => navigateTo('beranda')}>← Kembali ke Beranda</button>
+                </div>
+
+                {!quizCompleted ? (
+                  <div className="panel-card">
+                    <div className="progress-wrap">
+                      <div className="progress-meta">
+                        <span>Pertanyaan {quizStep + 1} dari {QUIZ_QUESTIONS.length} • {QUIZ_QUESTIONS[quizStep].aspect}</span>
+                        <span>{Math.round(((quizStep + 1) / QUIZ_QUESTIONS.length) * 100)}%</span>
+                      </div>
+                      <div className="progress-track">
+                        <div className="progress-fill" style={{ width: `${((quizStep + 1) / QUIZ_QUESTIONS.length) * 100}%` }}></div>
+                      </div>
+                    </div>
+
+                    <div key={QUIZ_QUESTIONS[quizStep].id} style={{ animation: 'fadeUp 0.22s ease' }}>
+                      <h2 className="quiz-question">{QUIZ_QUESTIONS[quizStep].question}</h2>
+                      <div className="quiz-options">
+                        {QUIZ_QUESTIONS[quizStep].options.map((opt, idx) => {
+                          const isSelected = quizAnswers[quizStep] === idx;
+                          return (
+                            <button
+                              key={idx}
+                              type="button"
+                              className={`quiz-option-btn ${isSelected ? 'selected' : ''}`}
+                              onClick={() => setQuizAnswers((prev) => ({ ...prev, [quizStep]: idx }))}
+                            >
+                              <span className="option-letter">{['A', 'B', 'C', 'D'][idx]}</span>
+                              <span>{opt.label}</span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div className="quiz-nav-row">
+                      <button type="button" className="btn-secondary" disabled={quizStep === 0} onClick={() => setQuizStep((s) => Math.max(0, s - 1))}>
+                        ← Kembali
+                      </button>
+                      <button type="button" className="btn-primary" disabled={quizAnswers[quizStep] === undefined} onClick={handleNextQuiz}>
+                        {quizStep < QUIZ_QUESTIONS.length - 1 ? 'Lanjut →' : 'Selesai Tes ✓'}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="panel-card" style={{ animation: 'fadeUp 0.25s ease' }}>
+                    <div className="result-banner">
+                      <span className="tag-maroon" style={{ display: 'inline-block', marginBottom: '10px' }}>Hasil Pemetaan Minat & Bakat</span>
+                      <h2 style={{ fontSize: '24px', fontWeight: 800, marginBottom: '8px' }}>Minat Utama: {quizResult.topCluster.name}</h2>
+                      <p style={{ color: 'var(--text-secondary)', fontSize: '15px', marginBottom: '10px' }}>{quizResult.topCluster.summary}</p>
+                      <p style={{ fontSize: '14px', fontWeight: 600 }}>Bidang Karier yang Sesuai: {quizResult.topCluster.careerField}</p>
+                      <p style={{ fontSize: '13px', color: 'var(--text-secondary)', marginTop: '6px' }}>
+                        Kecenderungan pendukung kedua: <strong>{quizResult.secondCluster.name}</strong>
+                      </p>
+                    </div>
+
+                    <div className="info-block" style={{ marginBottom: '18px' }}>
+                      <div className="info-block-title"><span className="info-dot"></span><span>Profil Skor Berdasarkan 10 Jawabanmu</span></div>
+                      <div className="score-bars">
+                        {quizResult.sorted.map(([key, score]) => {
+                          const pct = Math.round((score / quizResult.maxScore) * 100);
+                          return (
+                            <div key={key} className="score-bar-row">
+                              <span style={{ color: 'var(--text-secondary)', fontSize: '12.5px' }}>{CLUSTERS[key].name.split(',')[0]}</span>
+                              <div className="score-bar-track"><div className="score-bar-fill" style={{ width: `${pct}%` }}></div></div>
+                              <span style={{ textAlign: 'right', fontWeight: 700 }}>{score}</span>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <div style={{ marginBottom: '20px' }}>
+                      <h3 style={{ fontSize: '17px', fontWeight: 700, marginBottom: '10px' }}>Rekomendasi 3 Jurusan Kuliah & Alasan</h3>
+                      <div className="rec-grid-3">
+                        {quizResult.topCluster.majors.map((maj) => (
+                          <div key={maj.id} className="rec-card">
+                            <div>
+                              <h4 style={{ fontSize: '15.5px', fontWeight: 700, marginBottom: '6px' }}>{maj.name}</h4>
+                              <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)' }}>{maj.reason}</p>
+                            </div>
+                            <button type="button" className="btn-secondary" style={{ padding: '8px 12px', fontSize: '12.5px' }} onClick={() => openMajorDetail(maj.id)}>
+                              Lihat Detail Jurusan →
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div style={{ marginBottom: '20px' }}>
+                      <h3 style={{ fontSize: '17px', fontWeight: 700, marginBottom: '10px' }}>Rekomendasi 3 Profesi & Alasan</h3>
+                      <div className="rec-grid-3">
+                        {quizResult.topCluster.professions.map((prof) => (
+                          <div key={prof.id} className="rec-card">
+                            <div>
+                              <h4 style={{ fontSize: '15.5px', fontWeight: 700, marginBottom: '6px' }}>{prof.name}</h4>
+                              <p style={{ fontSize: '13.5px', color: 'var(--text-secondary)' }}>{prof.reason}</p>
+                            </div>
+                            <button type="button" className="btn-secondary" style={{ padding: '8px 12px', fontSize: '12.5px' }} onClick={() => openProfessionDetail(prof.id)}>
+                              Lihat Profil Profesi →
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="info-block" style={{ marginBottom: '18px' }}>
+                      <div className="info-block-title"><span className="info-dot"></span><span>Keterampilan yang Bisa Mulai Dikembangkan Sejak SMA</span></div>
+                      <ul className="styled-list">
+                        {quizResult.topCluster.skillsToBuild.map((sk, idx) => <li key={idx}>{sk}</li>)}
+                      </ul>
+                    </div>
+
+                    <div className="disclaimer-note">
+                      Catatan: Hasil tes ini adalah peta awal berdasarkan jawabanmu, dan tidak menjamin suatu jurusan pasti menghasilkan satu pekerjaan tertentu.
+                    </div>
+
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '20px' }}>
+                      <button type="button" className="btn-secondary" onClick={handleResetQuiz}>↻ Ulangi Tes</button>
+                      <button
+                        type="button"
+                        className="btn-primary"
+                        onClick={() => openConsultWithPrompt(`Saya baru selesai Tes Minat dan Bakat dengan hasil "${quizResult.topCluster.name}". Bahas hasil tes saya.`)}
+                      >
+                        Konsultasikan Hasil dengan CareerBot →
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* 3. DAFTAR PROFESI */}
+            {activePage === 'profesi' && (
+              <div>
+                <div className="page-header-row">
+                  <div>
+                    <h1 className="section-heading">Eksplorasi Daftar Profesi</h1>
+                    <p className="section-subheading" style={{ marginBottom: 0 }}>Pilih salah satu dari 8 profesi untuk mempelajari peran, jurusan relevan, prospek, dan tantangannya.</p>
+                  </div>
+                  <button type="button" className="btn-secondary" onClick={() => navigateTo('beranda')}>← Kembali ke Beranda</button>
+                </div>
+
+                <div className="prof-selector-grid">
+                  {PROFESSIONS.map((prof) => (
+                    <button
+                      key={prof.id}
+                      type="button"
+                      className={`prof-tab-btn ${activeProfession.id === prof.id ? 'active' : ''}`}
+                      onClick={() => setSelectedProfId(prof.id)}
+                    >
+                      {prof.name}
+                    </button>
+                  ))}
+                </div>
+
+                <div key={activeProfession.id} className="panel-card" style={{ animation: 'fadeUp 0.24s ease' }}>
+                  <div className="quick-preview-header" style={{ marginBottom: '14px' }}>
+                    <h2 style={{ fontSize: '25px', fontWeight: 800 }}>{activeProfession.name}</h2>
+                    <span className="tag-maroon">Bidang {activeProfession.category}</span>
+                  </div>
+
+                  <p style={{ fontSize: '15px', color: 'var(--text-secondary)', marginBottom: '18px' }}>{activeProfession.description}</p>
+
+                  <div className="detail-grid-2">
+                    <div className="info-block">
+                      <div className="info-block-title"><span className="info-dot"></span><span>Tugas dan Tanggung Jawab</span></div>
+                      <ul className="styled-list">{activeProfession.duties.map((duty, i) => <li key={i}>{duty}</li>)}</ul>
+                    </div>
+
+                    <div className="info-block">
+                      <div className="info-block-title"><span className="info-dot"></span><span>Keterampilan yang Dibutuhkan</span></div>
+                      <div className="chips-wrap" style={{ marginBottom: '14px' }}>
+                        {activeProfession.skills.map((skill, i) => <span key={i} className="chip-navy">{skill}</span>)}
+                      </div>
+                      <div className="info-block-title" style={{ marginTop: '8px' }}><span className="info-dot"></span><span>Jurusan Kuliah yang Relevan</span></div>
+                      <ul className="styled-list">{activeProfession.relevantMajors.map((maj, i) => <li key={i}>{maj}</li>)}</ul>
+                    </div>
+
+                    <div className="info-block">
+                      <div className="info-block-title"><span className="info-dot"></span><span>Prospek Karier</span></div>
+                      <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>{activeProfession.prospects}</p>
+                    </div>
+
+                    <div className="info-block">
+                      <div className="info-block-title"><span className="info-dot"></span><span>Tantangan dalam Pekerjaan</span></div>
+                      <p style={{ fontSize: '14px', color: 'var(--text-secondary)' }}>{activeProfession.challenges}</p>
+                    </div>
+                  </div>
+
+                  <div className="disclaimer-note">
+                    Penting: Memilih jurusan kuliah yang relevan membantu membangun fondasi ilmu, tetapi tidak menjamin otomatis mendapatkan pekerjaan tertentu tanpa dukungan keterampilan, sertifikasi, dan pengalaman.
+                  </div>
+
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '18px' }}>
+                    <button
+                      type="button"
+                      className="btn-primary"
+                      onClick={() => openConsultWithPrompt(`Apa kelebihan, tantangan, dan persiapan sejak SMA untuk menjadi ${activeProfession.name}?`)}
+                    >
+                      Konsultasi Profesi {activeProfession.name} di CareerBot →
+                    </button>
+                    <button type="button" className="btn-secondary" onClick={() => navigateTo('jurusan')}>Lihat Rekomendasi Jurusan</button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 4. REKOMENDASI JURUSAN */}
+            {activePage === 'jurusan' && (
+              <div>
+                <div className="page-header-row">
+                  <div>
+                    <h1 className="section-heading">Rekomendasi Jurusan Kuliah</h1>
+                    <p className="section-subheading" style={{ marginBottom: 0 }}>Cari jurusan berdasarkan kata kunci atau filter sesuai bidang minatmu.</p>
+                  </div>
+                  <button type="button" className="btn-secondary" onClick={() => navigateTo('beranda')}>← Kembali ke Beranda</button>
+                </div>
+
+                <div className="filter-toolbar">
+                  <input
+                    type="text"
+                    className="search-input"
+                    placeholder="Cari nama jurusan, pelajaran SMA (mis. Ekonomi, Biologi), atau profesi..."
+                    value={majorSearch}
+                    onChange={(e) => { setMajorSearch(e.target.value); setShowRelevantProfPanel(false); }}
+                  />
+
+                  <div className="prof-pill-group" style={{ marginBottom: 0 }}>
+                    {MAJOR_CATEGORIES.map((cat) => (
+                      <button
+                        key={cat}
+                        type="button"
+                        className={`prof-pill ${majorCategory === cat ? 'selected' : ''}`}
+                        onClick={() => { setMajorCategory(cat); setShowRelevantProfPanel(false); }}
+                      >
+                        {cat}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {filteredMajors.length === 0 ? (
+                  <div className="panel-card">
+                    <p style={{ color: 'var(--text-secondary)', marginBottom: '12px' }}>
+                      Tidak ada jurusan yang cocok dengan kata kunci <strong>"{majorSearch}"</strong> pada bidang <strong>{majorCategory}</strong>.
+                    </p>
+                    <button type="button" className="btn-secondary" onClick={() => { setMajorSearch(''); setMajorCategory('Semua'); }}>
+                      Reset Pencarian & Filter
+                    </button>
+                  </div>
+                ) : (
+                  <div className="majors-layout">
+                    <div className="majors-list">
+                      {filteredMajors.map((maj) => {
+                        const isSelected = activeMajor && activeMajor.id === maj.id;
+                        return (
+                          <button
+                            key={maj.id}
+                            type="button"
+                            className={`major-list-item ${isSelected ? 'active' : ''}`}
+                            onClick={() => { setSelectedMajorId(maj.id); setShowRelevantProfPanel(false); }}
+                          >
+                            <div className="major-item-cat">{maj.category}</div>
+                            <div className="major-item-name">{maj.name}</div>
+                            <div className="major-item-summary">Mapel SMA: {maj.smaSubjects.slice(0, 3).join(', ')}</div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {activeMajor && (
+                      <div key={activeMajor.id} className="panel-card" style={{ animation: 'fadeUp 0.22s ease' }}>
+                        <div className="quick-preview-header">
+                          <h2 style={{ fontSize: '22px', fontWeight: 800 }}>{activeMajor.name}</h2>
+                          <span className="tag-maroon">{activeMajor.category}</span>
+                        </div>
+
+                        <p style={{ fontSize: '14.5px', color: 'var(--text-secondary)', marginBottom: '16px' }}>{activeMajor.description}</p>
+
+                        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                          <div className="info-block">
+                            <div className="info-block-title"><span className="info-dot"></span><span>Mata Pelajaran SMA yang Relevan</span></div>
+                            <div className="chips-wrap">{activeMajor.smaSubjects.map((s, i) => <span key={i} className="chip-navy">{s}</span>)}</div>
+                          </div>
+
+                          <div className="info-block">
+                            <div className="info-block-title"><span className="info-dot"></span><span>Contoh Mata Kuliah</span></div>
+                            <ul className="styled-list">{activeMajor.courses.map((c, i) => <li key={i}>{c}</li>)}</ul>
+                          </div>
+
+                          <div className="info-block">
+                            <div className="info-block-title"><span className="info-dot"></span><span>Keterampilan yang Dibutuhkan</span></div>
+                            <ul className="styled-list">{activeMajor.skills.map((s, i) => <li key={i}>{s}</li>)}</ul>
+                          </div>
+
+                          <div className="info-block">
+                            <div className="info-block-title"><span className="info-dot"></span><span>Pilihan Profesi Setelah Lulus</span></div>
+                            <div className="chips-wrap">{activeMajor.careerOptions.map((o, i) => <span key={i} className="chip-navy">{o}</span>)}</div>
+                          </div>
+                        </div>
+
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', marginTop: '18px' }}>
+                          <button type="button" className="btn-primary" onClick={() => setShowRelevantProfPanel((v) => !v)}>
+                            {showRelevantProfPanel ? 'Tutup Profesi Relevan' : 'Lihat Profesi yang Relevan'}
+                          </button>
+                          <button
+                            type="button"
+                            className="btn-secondary"
+                            onClick={() => openConsultWithPrompt(`Ceritakan kelebihan, tantangan kuliah, dan prospek jurusan ${activeMajor.name}`)}
+                          >
+                            Tanya CareerBot →
+                          </button>
+                        </div>
+
+                        {showRelevantProfPanel && (
+                          <div className="info-block" style={{ marginTop: '14px', borderColor: 'var(--accent-maroon-hover)', animation: 'fadeUp 0.2s ease' }}>
+                            <div className="info-block-title"><span className="info-dot"></span><span>Profil Profesi Terkait di PlanCareer</span></div>
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                              {activeMajor.relatedProfessionIds.map((pid) => {
+                                const prof = PROFESSIONS.find((p) => p.id === pid);
+                                if (!prof) return null;
+                                return (
+                                  <div key={prof.id} style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px', padding: '10px 12px', backgroundColor: 'var(--bg-card)', borderRadius: '10px', border: '1px solid var(--border-color)' }}>
+                                    <div>
+                                      <strong style={{ fontSize: '14.5px' }}>{prof.name}</strong>
+                                      <p style={{ fontSize: '12.5px', color: 'var(--text-secondary)' }}>{prof.quickSummary.bagian1}</p>
+                                    </div>
+                                    <button type="button" className="btn-secondary" style={{ padding: '7px 12px', fontSize: '12.5px' }} onClick={() => openProfessionDetail(prof.id)}>
+                                      Buka Profil →
+                                    </button>
+                                  </div>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* 5. CHATBOT CAREERBOT AI */}
+            {activePage === 'konsultasi' && (
+              <div>
+                <div className="page-header-row">
+                  <div>
+                    <h1 className="section-heading">Konsultasi Karier AI — CareerBot</h1>
+                    <p className="section-subheading" style={{ marginBottom: 0 }}>Diskusikan minat, bandingkan jurusan, dan pelajari prospek serta biaya peluang kariermu.</p>
+                  </div>
+                  <button type="button" className="btn-secondary" onClick={() => navigateTo('beranda')}>← Kembali ke Beranda</button>
+                </div>
+
+                <div className="chat-shell">
+                  <div className="chat-topbar">
+                    <div className="chat-bot-identity">
+                      <div className="chat-avatar">CB</div>
+                      <div>
+                        <div style={{ fontWeight: 700, fontSize: '15px' }}>CareerBot</div>
+                        <div style={{ fontSize: '12px', color: 'var(--text-secondary)' }}>Asisten Konsultasi Karier & Jurusan SMA</div>
+                      </div>
+                    </div>
+
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
+                      <span className="chat-status-badge">
+                        <span className="badge-dot"></span>
+                        <span>
+                          {chatMode === 'openai' ? 'OpenAI Backend Terhubung' : chatMode === 'demo' ? 'Mode Demo Aktif' : 'Siap Berkonsultasi'}
+                        </span>
+                      </span>
+                      <button type="button" className="btn-secondary" style={{ padding: '7px 12px', fontSize: '12.5px' }} onClick={clearChatHistory}>
+                        Hapus Percakapan
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="chat-messages">
+                    {chatMessages.map((msg) => (
+                      <div key={msg.id} className={`msg-row ${msg.sender}`}>
+                        <div className="msg-sender">{msg.sender === 'user' ? 'Kamu' : 'CareerBot'}</div>
+                        <div className="msg-bubble">{msg.text}</div>
+                      </div>
+                    ))}
+
+                    {isBotTyping && (
+                      <div className="msg-row bot">
+                        <div className="msg-sender">CareerBot sedang menyusun jawaban...</div>
+                        <div className="msg-bubble">
+                          <div className="typing-dots">
+                            <span className="typing-dot"></span>
+                            <span className="typing-dot"></span>
+                            <span className="typing-dot"></span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                    <div ref={chatBottomRef}></div>
+                  </div>
+
+                  {chatNotice && <div className="chat-error-banner">{chatNotice}</div>}
+
+                  <div className="quick-prompts-bar">
+                    {quickQuestions.map((qText, idx) => (
+                      <button key={idx} type="button" className="quick-prompt-btn" disabled={isBotTyping} onClick={() => sendMessageToCareerBot(qText)}>
+                        {qText}
+                      </button>
+                    ))}
+                    {quizResult && (
+                      <button
+                        type="button"
+                        className="quick-prompt-btn"
+                        disabled={isBotTyping}
+                        onClick={() => sendMessageToCareerBot(`Bahas hasil tes minat saya (${quizResult.topCluster.name}) dan beri saran skill SMA.`)}
+                      >
+                        Bahas hasil tes minat saya
+                      </button>
+                    )}
+                  </div>
+
+                  <form
+                    className="chat-input-form"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      sendMessageToCareerBot();
+                    }}
+                  >
+                    <input
+                      type="text"
+                      className="chat-input"
+                      placeholder="Tulis pertanyaan tentang profesi, jurusan kuliah, atau minatmu..."
+                      value={chatInput}
+                      disabled={isBotTyping}
+                      onChange={(e) => setChatInput(e.target.value)}
+                    />
+                    <button type="submit" className="btn-primary" style={{ padding: '11px 18px' }} disabled={isBotTyping || !chatInput.trim()}>
+                      Kirim →
+                    </button>
+                  </form>
+                </div>
+              </div>
+            )}
+          </main>
+
+          {/* FOOTER */}
+          <footer className="site-footer">
+            <div className="container footer-inner">
+              <div><strong style={{ color: 'var(--text-primary)' }}>PlanCareer</strong> — Eksplorasi Profesi & Konsultasi Karier AI untuk Siswa SMA.</div>
+              <div>Fokus pada pemetaan potensi, jalur jurusan, dan pertimbangan biaya peluang karier.</div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
